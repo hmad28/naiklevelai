@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { MaterialMeta } from "@/lib/materials";
 
@@ -95,6 +96,13 @@ export default function LessonReader({ material, markdown, materials, previous, 
 
         <article className="lesson-article" id="lesson-content">
           <div className="lesson-breadcrumb"><Link href="/">NAIKLEVELAI</Link><span>/</span><span>LIBRARY</span><span>/</span><b>{material.shortTitle.toUpperCase()}</b></div>
+          <figure className="material-cover">
+            <div className="material-cover-frame">
+              <Image src={material.cover} alt={material.coverAlt} fill priority sizes="(max-width: 760px) 100vw, 780px" />
+              <span className="material-cover-grid" aria-hidden="true" />
+            </div>
+            <figcaption><span>FIG. {material.index} / COURSE COVER</span><b>{material.category} · {material.readTime}</b></figcaption>
+          </figure>
           <header className="material-hero">
             <div className="material-hero-meta"><span>{material.index}</span><p>{material.category}<br />{material.level}</p></div>
             <h1>{material.title}</h1>

@@ -9,6 +9,8 @@ export type MaterialMeta = {
   readTime: string;
   accent: "lime" | "teal" | "coral";
   command: string;
+  cover: string;
+  coverAlt: string;
 };
 
 export const materials: MaterialMeta[] = [
@@ -23,6 +25,8 @@ export const materials: MaterialMeta[] = [
     readTime: "12 MIN READ",
     accent: "lime",
     command: "npm install -g 9router",
+    cover: "/course-covers/9router.png",
+    coverAlt: "Cover panduan instalasi dan setup 9Router berwarna oranye",
   },
   {
     slug: "openclaw",
@@ -35,6 +39,8 @@ export const materials: MaterialMeta[] = [
     readTime: "14 MIN READ",
     accent: "teal",
     command: "openclaw status",
+    cover: "/course-covers/openclaw.png",
+    coverAlt: "Cover panduan instalasi dan setup OpenClaw berwarna hitam merah",
   },
   {
     slug: "hermes",
@@ -47,6 +53,8 @@ export const materials: MaterialMeta[] = [
     readTime: "13 MIN READ",
     accent: "coral",
     command: "hermes setup --portal",
+    cover: "/course-covers/hermes.png",
+    coverAlt: "Cover panduan instalasi dan setup Hermes Agent berwarna biru",
   },
 ];
 

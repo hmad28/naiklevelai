@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -38,9 +39,9 @@ const paths = [
 ];
 
 const library = [
-  { type: "AI ROUTER", title: "Instalasi & Setup 9Router", meta: "12 MIN READ", color: "teal", art: "terminal", href: "/learn/9router" },
-  { type: "AI AGENT", title: "Instalasi & Setup OpenClaw", meta: "14 MIN READ", color: "blue", art: "prompt", href: "/learn/openclaw" },
-  { type: "AI AGENT", title: "Instalasi & Setup Hermes", meta: "13 MIN READ", color: "coral", art: "code", href: "/learn/hermes" },
+  { type: "AI ROUTER", title: "Instalasi & Setup 9Router", meta: "12 MIN READ", color: "teal", href: "/learn/9router", cover: "/course-covers/9router.png", alt: "Cover panduan 9Router" },
+  { type: "AI AGENT", title: "Instalasi & Setup OpenClaw", meta: "14 MIN READ", color: "blue", href: "/learn/openclaw", cover: "/course-covers/openclaw.png", alt: "Cover panduan OpenClaw" },
+  { type: "AI AGENT", title: "Instalasi & Setup Hermes", meta: "13 MIN READ", color: "coral", href: "/learn/hermes", cover: "/course-covers/hermes.png", alt: "Cover panduan Hermes Agent" },
 ];
 
 export default function HomePage() {
@@ -296,13 +297,12 @@ function ReaderMockup() {
   );
 }
 
-function LibraryCard({ type, title, meta, color, art, href }: { type: string; title: string; meta: string; color: string; art: string; href: string }) {
+function LibraryCard({ type, title, meta, color, href, cover, alt }: { type: string; title: string; meta: string; color: string; href: string; cover: string; alt: string }) {
   return (
     <Link className="library-card" href={href}>
-      <div className={`library-art art-${color}`}>
-        {art === "terminal" && <div className="mini-terminal"><span>$ openclaw init</span><b>✓ agent ready</b></div>}
-        {art === "prompt" && <div className="prompt-sheet"><small>PROMPT / 04</small><b>Berikan konteks →<br />tetapkan output →<br />uji hasilnya.</b></div>}
-        {art === "code" && <div className="code-lines"><span /><span /><span /><span /><i /></div>}
+      <div className={`library-art has-cover art-${color}`}>
+        <Image className="library-cover-image" src={cover} alt={alt} fill sizes="(max-width: 700px) 100vw, (max-width: 1024px) 50vw, 34vw" />
+        <span className="cover-scanline" aria-hidden="true" />
         <b className="art-label">{type}</b>
       </div>
       <div className="library-info"><span>{type}</span><h3>{title}</h3><div><b>{meta}</b><Arrow /></div></div>

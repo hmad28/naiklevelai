@@ -148,3 +148,17 @@ button, input { font: inherit; }
 @media (max-width:760px){.hero-ticker{height:48px;line-height:44px}.material-hero{margin-top:30px;padding:30px 20px;box-shadow:7px 7px 0 var(--material-shadow)}.material-hero h1{font-size:3.35rem}.material-hero-actions{align-items:flex-start;flex-wrap:wrap}.material-hero-actions button{margin-left:0}.material-command{grid-template-columns:auto 1fr}.material-command .copy-compact{grid-column:1/-1;width:100%}.doc-section-heading{margin-top:68px;grid-template-columns:30px 1fr}.doc-section-heading h2{font-size:2.15rem}.doc-list{grid-template-columns:1fr}.doc-code pre{padding:18px 15px;font-size:11px}.guide-finished{grid-template-columns:40px 1fr}.guide-finished .complete-button{grid-column:1/-1;width:100%}.material-footer .lesson-pager{grid-template-columns:1fr}.material-footer .lesson-pager a:last-child{border-left:0;border-top:1px solid #c7c4b7}}
 
 @media (max-width:760px){.doc-section-heading h2{min-width:0;max-width:100%;overflow-wrap:anywhere}}
+
+/* Course cover artwork */
+.library-art.has-cover{height:auto;aspect-ratio:16/9;padding:0}
+.library-cover-image{object-fit:cover;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.library-card:hover .library-cover-image{transform:scale(1.035);filter:saturate(1.08)}
+.cover-scanline{position:absolute;inset:0;background:linear-gradient(transparent 70%,rgba(7,16,14,.35));pointer-events:none}
+.library-art .art-label{z-index:2;box-shadow:3px 3px 0 var(--ink)}
+.material-cover{margin:42px 0 64px}
+.material-cover-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:var(--border);background:var(--ink);box-shadow:10px 10px 0 var(--material-shadow)}
+.material-cover-frame img{object-fit:cover}
+.material-cover-grid{position:absolute;inset:0;opacity:.13;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:32px 32px;mix-blend-mode:overlay;pointer-events:none}
+.material-cover figcaption{margin-top:17px;display:flex;justify-content:space-between;gap:20px;color:#68736f;font:600 8px var(--font-mono);letter-spacing:.08em}
+.material-cover figcaption b{color:var(--ink)}
+@media (max-width:760px){.material-cover{margin:30px 0 48px}.material-cover-frame{box-shadow:6px 6px 0 var(--material-shadow)}.material-cover figcaption{align-items:flex-start;flex-direction:column;gap:6px}}
