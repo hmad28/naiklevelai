@@ -318,3 +318,13 @@ img,svg,video{max-width:100%}
 .whatsapp-confirm b{grid-column:1;font:400 clamp(1.2rem,2.2vw,1.7rem) var(--font-display);letter-spacing:-.02em}
 .whatsapp-confirm i{grid-column:2;grid-row:1/3;font:400 28px var(--font-display);font-style:normal}
 .static-payment-gate .payment-steps{justify-content:center}
+
+/* Account-bound premium access */
+.gate-copy form{margin-top:28px}
+.gate-copy form .google-login{margin-top:0}
+.pending-gate>a{padding:13px;border:2px solid var(--ink);background:var(--ink);color:white;font:700 8px var(--font-mono);cursor:pointer;text-align:center}
+.payment-steps>form{margin-top:16px}
+.payment-steps>form .whatsapp-confirm{width:100%;margin-top:0;cursor:pointer;text-align:left}
+
+@media (max-width:900px){.pending-gate>a{grid-column:1/-1}}
+@media (max-width:600px){.pending-gate>a{display:block;margin-top:22px}.payment-steps>form .whatsapp-confirm{padding-inline:10px}}
