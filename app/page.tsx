@@ -60,7 +60,6 @@ export default function HomePage() {
           <a href="#how">Cara belajar</a>
         </nav>
         <div className="nav-actions">
-          <Link className="text-link" href="/login?next=/learn">Masuk</Link>
           <Link className="button button-lime button-small" href="/learn">
             Mulai belajar <Arrow />
           </Link>
@@ -71,7 +70,6 @@ export default function HomePage() {
             <a href="#paths">Learning paths</a>
             <Link href="/learn">Library</Link>
             <a href="#how">Cara belajar</a>
-            <Link href="/login?next=/learn">Masuk</Link>
             <Link href="/learn">Mulai belajar ↗</Link>
           </nav>
         </details>

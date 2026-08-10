@@ -13,7 +13,7 @@ export type MaterialMeta = {
   coverAlt: string;
   docsUrl: string;
   docsLabel: string;
-  access: "login" | "paid";
+  access: "free" | "paid";
   priceLabel?: string;
 };
 
@@ -33,7 +33,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup 9Router berwarna oranye",
     docsUrl: "https://github.com/decolua/9router#readme",
     docsLabel: "github.com/decolua/9router",
-    access: "login",
+    access: "free",
   },
   {
     slug: "openclaw",
@@ -50,7 +50,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup OpenClaw berwarna hitam merah",
     docsUrl: "https://docs.openclaw.ai/",
     docsLabel: "docs.openclaw.ai",
-    access: "login",
+    access: "free",
   },
   {
     slug: "hermes",
@@ -67,7 +67,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup Hermes Agent berwarna biru",
     docsUrl: "https://hermes-agent.nousresearch.com/docs",
     docsLabel: "hermes-agent.nousresearch.com/docs",
-    access: "login",
+    access: "free",
   },
   {
     slug: "build-your-ai-stack",

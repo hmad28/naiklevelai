@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MaterialCatalog from "./material-catalog";
 
 export const metadata: Metadata = {
@@ -9,20 +8,14 @@ export const metadata: Metadata = {
   description: "Kumpulan panduan praktis berbahasa Indonesia untuk setup dan menggunakan AI tools, agent, dan automation.",
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function AllMaterialsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  const isLoggedIn = Boolean(user);
-
+export default function AllMaterialsPage() {
   return (
     <main className="catalog-page">
       <a className="skip-link" href="#material-catalog">Lewati ke materi</a>
       <header className="catalog-header">
         <Link href="/" className="brand"><span>NAIKLEVEL</span><b>AI</b><i>↑</i></Link>
         <nav aria-label="Navigasi katalog"><Link href="/">Home</Link><a className="active" href="#material-catalog">Semua materi</a></nav>
-        <Link className="catalog-header-button" href={isLoggedIn ? `/learn/${materials[0].slug}` : "/login?next=/learn"}>{isLoggedIn ? "Mulai dari awal" : "Masuk"} ↗</Link>
+        <Link className="catalog-header-button" href={`/learn/${materials[0].slug}`}>Mulai dari awal ↗</Link>
       </header>
 
       <section className="catalog-hero dark-grid">
@@ -34,13 +27,13 @@ export default async function AllMaterialsPage() {
           </div>
           <div className="catalog-intro">
             <p>Panduan praktis untuk setup, memahami, dan menggunakan AI tools. Dibuat untuk dibaca sambil praktik—bukan ditonton sampai lupa.</p>
-            <div><span><b>{String(materials.length).padStart(2, "0")}</b> GUIDES</span><span><b>100%</b> BAHASA INDONESIA</span><span><b>LOGIN</b> TO EXPLORE</span></div>
+            <div><span><b>{String(materials.length).padStart(2, "0")}</b> GUIDES</span><span><b>100%</b> BAHASA INDONESIA</span><span><b>OPEN</b> TO EXPLORE</span></div>
           </div>
         </div>
         <div className="catalog-marquee" aria-hidden="true"><span>INSTALL → CONNECT → TEST → FIX → USE →</span><span>INSTALL → CONNECT → TEST → FIX → USE →</span></div>
       </section>
 
-      <MaterialCatalog materials={materials} locked={!isLoggedIn} />
+      <MaterialCatalog materials={materials} />
 
       <section className="catalog-next shell">
         <div><span>LIBRARY STATUS / GROWING</span><h2>Materi baru akan<br /><em>terus ditambah.</em></h2></div>
