@@ -135,8 +135,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
         <article className="lesson-article" id="lesson-content">
           <div className="lesson-breadcrumb"><Link href="/">NAIKLEVELAI</Link><span>/</span><Link href="/learn">LIBRARY</Link><span>/</span><b>{material.shortTitle.toUpperCase()}</b></div>
           <figure className="material-cover">
-            <div className={`material-cover-frame ${material.slug === "build-your-ai-stack" ? "portrait-cover" : ""}`}>
-              {material.slug === "build-your-ai-stack" && <i className="cover-backdrop" style={{ backgroundImage: `url(${material.cover})` }} aria-hidden="true" />}
+            <div className="material-cover-frame">
               <Image src={material.cover} alt={material.coverAlt} fill priority sizes="(max-width: 760px) 100vw, 780px" />
               <span className="material-cover-grid" aria-hidden="true" />
             </div>
