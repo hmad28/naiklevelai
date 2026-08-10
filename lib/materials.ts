@@ -1,5 +1,5 @@
 export type MaterialMeta = {
-  slug: "9router" | "openclaw" | "hermes";
+  slug: "9router" | "openclaw" | "hermes" | "build-your-ai-stack";
   index: string;
   title: string;
   shortTitle: string;
@@ -63,6 +63,22 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup Hermes Agent berwarna biru",
     docsUrl: "https://hermes-agent.nousresearch.com/docs",
     docsLabel: "hermes-agent.nousresearch.com/docs",
+  },
+  {
+    slug: "build-your-ai-stack",
+    index: "04",
+    title: "Build Your AI Stack — Panduan Praktis Setup AI untuk Kerja & Coding",
+    shortTitle: "Build Your AI Stack",
+    description: "Susun AI stack yang rapi dari provider, 9Router, coding CLI, Skills, MCP, OpenClaw, Hermes, sampai workflow multi-agent.",
+    category: "AI WORKFLOW",
+    level: "BEGINNER",
+    readTime: "32 MIN READ",
+    accent: "teal",
+    command: "npm install -g 9router",
+    cover: "/course-covers/build-your-ai-stack.png",
+    coverAlt: "Cover panduan praktis membangun AI stack untuk kerja dan coding",
+    docsUrl: "https://github.com/decolua/9router#readme",
+    docsLabel: "github.com/decolua/9router",
   },
 ];
 

@@ -29,7 +29,8 @@ export default function MaterialCatalog({ materials }: { materials: MaterialMeta
           <div className="catalog-grid">
             {visible.map((material) => (
               <article className={`catalog-card catalog-${material.accent}`} key={material.slug}>
-                <Link className="catalog-card-cover" href={`/learn/${material.slug}`}>
+                <Link className={`catalog-card-cover ${material.slug === "build-your-ai-stack" ? "portrait-cover" : ""}`} href={`/learn/${material.slug}`}>
+                  {material.slug === "build-your-ai-stack" && <i className="cover-backdrop" style={{ backgroundImage: `url(${material.cover})` }} aria-hidden="true" />}
                   <Image src={material.cover} alt={material.coverAlt} fill sizes="(max-width: 700px) 100vw, 50vw" />
                   <span>{material.index}</span>
                 </Link>

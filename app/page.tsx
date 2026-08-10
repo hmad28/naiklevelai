@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { materials } from "@/lib/materials";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -238,7 +239,7 @@ export default function HomePage() {
           <div className="library-grid">
             {library.map((item) => <LibraryCard key={item.title} {...item} />)}
           </div>
-          <div className="library-foot"><span>03 MATERIALS AVAILABLE</span><Link href="/learn">Lihat semua materi →</Link></div>
+          <div className="library-foot"><span>{String(materials.length).padStart(2, "0")} MATERIALS AVAILABLE</span><Link href="/learn">Lihat semua materi →</Link></div>
         </div>
       </section>
 

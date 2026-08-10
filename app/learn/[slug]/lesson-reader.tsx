@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { MaterialMeta } from "@/lib/materials";
 
 type Block =
   | { type: "heading"; level: number; text: string; id: string }
   | { type: "paragraph"; text: string }
   | { type: "list"; items: string[] }
-  | { type: "code"; language: string; code: string };
+  | { type: "code"; language: string; code: string }
+  | { type: "callout"; title: string; text: string }
+  | { type: "table"; headers: string[]; rows: string[][] }
+  | { type: "quote"; text: string };
 
 type ReaderProps = {
   material: MaterialMeta;
@@ -22,6 +25,8 @@ type ReaderProps = {
 export default function LessonReader({ material, markdown, materials, previous, next }: ReaderProps) {
   const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
   const headings = useMemo(() => blocks.filter((block): block is Extract<Block, { type: "heading" }> => block.type === "heading" && block.level >= 2), [blocks]);
+  const tocHeadings = useMemo(() => headings.filter((heading) => heading.level === 2), [headings]);
+  const tocRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
   const [saved, setSaved] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -51,10 +56,10 @@ export default function LessonReader({ material, markdown, materials, previous, 
   useEffect(() => {
     let frame = 0;
     const updateActiveHeading = () => {
-      const current = headings.reduce((active, heading) => {
+      const current = tocHeadings.reduce((active, heading) => {
         const element = document.getElementById(heading.id);
         return element && element.getBoundingClientRect().top <= 170 ? heading.id : active;
-      }, headings[0]?.id ?? "");
+      }, tocHeadings[0]?.id ?? "");
       setActiveHeading(current);
       frame = 0;
     };
@@ -67,7 +72,18 @@ export default function LessonReader({ material, markdown, materials, previous, 
       if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [headings]);
+  }, [tocHeadings]);
+
+  useEffect(() => {
+    const container = tocRef.current;
+    const active = container?.querySelector<HTMLElement>("a.is-active");
+    if (!container || !active) return;
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    if (top < container.scrollTop || bottom > container.scrollTop + container.clientHeight) {
+      container.scrollTo({ top: Math.max(0, top - container.clientHeight / 3), behavior: "smooth" });
+    }
+  }, [activeHeading]);
 
   const toggleDone = () => {
     const value = !done;
@@ -102,7 +118,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
       <div className="learn-shell">
         <aside className={`lesson-sidebar ${menuOpen ? "is-open" : ""}`}>
           <div className="lesson-sidebar-head"><Link href="/learn">← ALL MATERIALS</Link><button onClick={() => setMenuOpen(false)} aria-label="Tutup navigasi">×</button></div>
-          <div className="course-identity"><span>FREE STARTER LIBRARY</span><h1>AI Tools<br />Setup.</h1><p>03 GUIDES · BAHASA INDONESIA</p></div>
+          <div className="course-identity"><span>FREE STARTER LIBRARY</span><h1>AI Tools<br />Setup.</h1><p>{String(materials.length).padStart(2, "0")} GUIDES · BAHASA INDONESIA</p></div>
           <nav className="material-nav" aria-label="Daftar materi">
             <b>INSTALASI & SETUP</b>
             {materials.map((item) => (
@@ -119,7 +135,8 @@ export default function LessonReader({ material, markdown, materials, previous, 
         <article className="lesson-article" id="lesson-content">
           <div className="lesson-breadcrumb"><Link href="/">NAIKLEVELAI</Link><span>/</span><Link href="/learn">LIBRARY</Link><span>/</span><b>{material.shortTitle.toUpperCase()}</b></div>
           <figure className="material-cover">
-            <div className="material-cover-frame">
+            <div className={`material-cover-frame ${material.slug === "build-your-ai-stack" ? "portrait-cover" : ""}`}>
+              {material.slug === "build-your-ai-stack" && <i className="cover-backdrop" style={{ backgroundImage: `url(${material.cover})` }} aria-hidden="true" />}
               <Image src={material.cover} alt={material.coverAlt} fill priority sizes="(max-width: 760px) 100vw, 780px" />
               <span className="material-cover-grid" aria-hidden="true" />
             </div>
@@ -153,10 +170,12 @@ export default function LessonReader({ material, markdown, materials, previous, 
 
         <aside className="toc-sidebar">
           <b>ON THIS PAGE</b>
-          {headings.slice(0, 12).map((heading) => {
+          <div className="toc-links" ref={tocRef}>
+          {tocHeadings.map((heading) => {
             const active = activeHeading === heading.id;
             return <a className={`${heading.level === 3 ? "toc-sub" : ""} ${active ? "is-active" : ""}`} href={`#${heading.id}`} aria-current={active ? "location" : undefined} key={heading.id}><span>{active ? "↗" : ""}</span>{heading.text}</a>;
           })}
+          </div>
           <hr />
           <button onClick={toggleSaved}>{saved ? "♥ SAVED" : "♡ SAVE GUIDE"}</button>
           <p>{material.readTime}<br /><b>LAST UPDATED<br />10 AUG 2026</b></p>
@@ -185,6 +204,9 @@ function MarkdownBlock({ block }: { block: Block }) {
   }
   if (block.type === "paragraph") return <p className="doc-paragraph">{inline(block.text)}</p>;
   if (block.type === "list") return <ul className="doc-list">{block.items.map((item) => <li key={item}><span>+</span><p>{inline(item)}</p></li>)}</ul>;
+  if (block.type === "callout") return <aside className="doc-callout"><b>{inline(block.title)}</b><p>{inline(block.text)}</p></aside>;
+  if (block.type === "quote") return <blockquote className="doc-quote">{inline(block.text)}</blockquote>;
+  if (block.type === "table") return <div className="doc-table-wrap"><table className="doc-table"><thead><tr>{block.headers.map((cell) => <th key={cell}>{inline(cell)}</th>)}</tr></thead><tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{inline(cell)}</td>)}</tr>)}</tbody></table></div>;
   return <CodeBlock language={block.language} code={block.code} />;
 }
 
@@ -209,8 +231,13 @@ function CopyButton({ text, compact = false }: { text: string; compact?: boolean
 }
 
 function inline(text: string) {
-  return text.split(/(\*\*.*?\*\*|`.*?`)/g).filter(Boolean).map((part, index) => {
+  text = cleanMarkdownEscapes(text);
+  return text.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\)|https?:\/\/[^\s]+|\*\*.*?\*\*|\*[^*]+\*|`.*?`)/g).filter(Boolean).map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+    if (link) return <a href={link[2]} target="_blank" rel="noreferrer" key={index}>{link[1]} ↗</a>;
+    if (/^https?:\/\//.test(part)) return <a href={part} target="_blank" rel="noreferrer" key={index}>{part} ↗</a>;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
     return <Fragment key={index}>{part}</Fragment>;
   });
@@ -218,11 +245,13 @@ function inline(text: string) {
 
 function parseMarkdown(markdown: string): Block[] {
   const lines = markdown.replace(/\r/g, "").split("\n");
+  const chapterStyle = lines.filter((line) => /^#\s+/.test(line)).length > 2;
+  let firstTitleSeen = false;
   const blocks: Block[] = [];
   let index = 0;
   while (index < lines.length) {
     const line = lines[index].trimEnd();
-    if (!line.trim() || line.trim() === "---") { index += 1; continue; }
+    if (!line.trim() || line.trim() === "---" || line.trim() === "*") { index += 1; continue; }
     if (line.startsWith("```")) {
       const language = line.slice(3).trim() || "text";
       const code: string[] = [];
@@ -232,17 +261,50 @@ function parseMarkdown(markdown: string): Block[] {
       index += 1;
       continue;
     }
+    if (line.startsWith("|")) {
+      const tableLines: string[] = [];
+      while (index < lines.length && lines[index].trimStart().startsWith("|")) { tableLines.push(lines[index].trim()); index += 1; }
+      const parsedRows = tableLines.map(parseTableRow);
+      const contentRows = parsedRows.filter((row) => !row.every((cell) => /^:?-{3,}:?$/.test(cell.replace(/\\/g, ""))));
+      if (contentRows.length === 1 && contentRows[0].length === 1) {
+        const parts = contentRows[0][0].split("\u000b").map((part) => part.trim()).filter(Boolean);
+        const title = parts[0] ?? "";
+        const body = parts.slice(1).join("\n");
+        const isCallout = parts.length > 1 && title === title.toUpperCase() && /[A-Z]/.test(title);
+        blocks.push(isCallout
+          ? { type: "callout", title, text: body }
+          : { type: "code", language: "text", code: cleanMarkdownEscapes(parts.join("\n")) });
+      } else if (contentRows.length > 0) {
+        blocks.push({ type: "table", headers: contentRows[0], rows: contentRows.slice(1) });
+      }
+      continue;
+    }
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
-      const text = heading[2].replace(/`/g, "");
-      blocks.push({ type: "heading", level: heading[1].length, text, id: slugify(text) });
+      const text = heading[2].replace(/`|\*/g, "").trim();
+      let level = heading[1].length;
+      if (chapterStyle && level === 1) {
+        level = firstTitleSeen ? 2 : 1;
+        firstTitleSeen = true;
+      } else if (chapterStyle && level === 2) level = 3;
+      blocks.push({ type: "heading", level, text, id: slugify(text) });
       index += 1;
       continue;
     }
-    if (line.startsWith("- ")) {
+    if (/^[-*]\s+/.test(line)) {
       const items: string[] = [];
-      while (index < lines.length && lines[index].trimStart().startsWith("- ")) { items.push(lines[index].trim().slice(2)); index += 1; }
+      while (index < lines.length && /^[-*]\s+/.test(lines[index].trimStart())) {
+        const item = lines[index].trim().slice(2).replace(/\s{2}$/, "");
+        if (item && item !== "↓") items.push(item);
+        index += 1;
+      }
       blocks.push({ type: "list", items });
+      continue;
+    }
+    if (line.startsWith("> ")) {
+      const quote: string[] = [];
+      while (index < lines.length && lines[index].trimStart().startsWith("> ")) { quote.push(lines[index].trim().slice(2)); index += 1; }
+      blocks.push({ type: "quote", text: quote.join(" ") });
       continue;
     }
     const paragraph = [line.trim()];
@@ -254,6 +316,14 @@ function parseMarkdown(markdown: string): Block[] {
     blocks.push({ type: "paragraph", text: paragraph.join(" ") });
   }
   return blocks;
+}
+
+function parseTableRow(line: string) {
+  return line.replace(/^\||\|$/g, "").split("|").map((cell) => cleanMarkdownEscapes(cell.trim()));
+}
+
+function cleanMarkdownEscapes(value: string) {
+  return value.replace(/\\([\\`*{}\[\]()#+\-.!=_>])/g, "$1");
 }
 
 function slugify(value: string) {
