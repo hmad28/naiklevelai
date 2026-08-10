@@ -3,9 +3,12 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { notFound } from "next/navigation";
 import { getAdjacentMaterial, getMaterial, materials } from "@/lib/materials";
+import { createMarkdownPreview, getViewerAccess } from "@/lib/access";
 import LessonReader from "./lesson-reader";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return materials.map(({ slug }) => ({ slug }));
@@ -26,7 +29,13 @@ export default async function MaterialPage({ params }: PageProps) {
   const material = getMaterial(slug);
   if (!material) notFound();
 
-  const markdown = await readFile(path.join(process.cwd(), "content", `${slug}.md`), "utf8");
+  const [fullMarkdown, access] = await Promise.all([
+    readFile(path.join(process.cwd(), "content", `${slug}.md`), "utf8"),
+    getViewerAccess(material),
+  ]);
+  const markdown = access.mode === "full"
+    ? fullMarkdown
+    : createMarkdownPreview(fullMarkdown, material.access === "paid" ? 2 : 1);
   const adjacent = getAdjacentMaterial(slug);
 
   return (
@@ -36,6 +45,7 @@ export default async function MaterialPage({ params }: PageProps) {
       materials={materials}
       previous={adjacent.previous}
       next={adjacent.next}
+      access={access}
     />
   );
 }

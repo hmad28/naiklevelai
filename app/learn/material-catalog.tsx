@@ -32,6 +32,7 @@ export default function MaterialCatalog({ materials }: { materials: MaterialMeta
                 <Link className="catalog-card-cover" href={`/learn/${material.slug}`}>
                   <Image src={material.cover} alt={material.coverAlt} fill sizes="(max-width: 700px) 100vw, 50vw" />
                   <span>{material.index}</span>
+                  <b className="catalog-access-badge">{material.access === "paid" ? `PREMIUM · ${material.priceLabel}` : "FREE · LOGIN"}</b>
                 </Link>
                 <div className="catalog-card-body">
                   <div className="catalog-card-meta"><span>{material.category}</span><span>{material.level}</span></div>

@@ -13,6 +13,8 @@ export type MaterialMeta = {
   coverAlt: string;
   docsUrl: string;
   docsLabel: string;
+  access: "login" | "paid";
+  priceLabel?: string;
 };
 
 export const materials: MaterialMeta[] = [
@@ -31,6 +33,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup 9Router berwarna oranye",
     docsUrl: "https://github.com/decolua/9router#readme",
     docsLabel: "github.com/decolua/9router",
+    access: "login",
   },
   {
     slug: "openclaw",
@@ -47,6 +50,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup OpenClaw berwarna hitam merah",
     docsUrl: "https://docs.openclaw.ai/",
     docsLabel: "docs.openclaw.ai",
+    access: "login",
   },
   {
     slug: "hermes",
@@ -63,6 +67,7 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan instalasi dan setup Hermes Agent berwarna biru",
     docsUrl: "https://hermes-agent.nousresearch.com/docs",
     docsLabel: "hermes-agent.nousresearch.com/docs",
+    access: "login",
   },
   {
     slug: "build-your-ai-stack",
@@ -79,6 +84,8 @@ export const materials: MaterialMeta[] = [
     coverAlt: "Cover panduan praktis membangun AI stack untuk kerja dan coding",
     docsUrl: "https://github.com/decolua/9router#readme",
     docsLabel: "github.com/decolua/9router",
+    access: "paid",
+    priceLabel: process.env.NEXT_PUBLIC_AI_STACK_PRICE ?? "Rp49.000",
   },
 ];
 

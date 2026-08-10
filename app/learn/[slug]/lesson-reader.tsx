@@ -4,6 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { MaterialMeta } from "@/lib/materials";
+import type { ViewerAccess } from "@/lib/access-types";
+import { signInWithGoogle, signOut } from "@/app/auth/actions";
+import AccessGate from "./access-gate";
 
 type Block =
   | { type: "heading"; level: number; text: string; id: string }
@@ -20,9 +23,10 @@ type ReaderProps = {
   materials: MaterialMeta[];
   previous?: MaterialMeta;
   next?: MaterialMeta;
+  access: ViewerAccess;
 };
 
-export default function LessonReader({ material, markdown, materials, previous, next }: ReaderProps) {
+export default function LessonReader({ material, markdown, materials, previous, next, access }: ReaderProps) {
   const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
   const headings = useMemo(() => blocks.filter((block): block is Extract<Block, { type: "heading" }> => block.type === "heading" && block.level >= 2), [blocks]);
   const tocHeadings = useMemo(() => headings.filter((heading) => heading.level === 2), [headings]);
@@ -112,7 +116,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
         <Link href="/" className="learn-brand"><span>NAIKLEVEL</span><b>AI</b><i>↑</i></Link>
         <button className="learn-search" onClick={() => setSearchOpen(true)} aria-label="Cari materi, command, error..."><span className="search-copy"><i>⌕</i><span>Cari materi, command, error...</span></span><kbd>⌘ K</kbd></button>
         <div className="learn-progress-top"><span>STARTER LIBRARY</span><div><i style={{ width: done ? "100%" : "0%" }} /></div><b>{done ? "READ" : "OPEN"}</b></div>
-        <button className="profile-button" aria-label="Buka profil">NL</button>
+        <AccountControl access={access} returnTo={`/learn/${material.slug}`} />
       </header>
 
       <div className="learn-shell">
@@ -123,7 +127,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
             <b>INSTALASI & SETUP</b>
             {materials.map((item) => (
               <Link className={item.slug === material.slug ? "current" : ""} href={`/learn/${item.slug}`} key={item.slug} onClick={() => setMenuOpen(false)}>
-                <span>{item.index}</span><div><strong>{item.shortTitle}</strong><small>{item.readTime}</small></div>{item.slug === material.slug && <i />}
+                <span>{item.index}</span><div><strong>{item.shortTitle}</strong><small>{item.access === "paid" ? `PREMIUM · ${item.priceLabel}` : item.readTime}</small></div>{item.slug === material.slug && <i />}
               </Link>
             ))}
           </nav>
@@ -145,7 +149,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
             <div className="material-hero-meta"><span>{material.index}</span><p>{material.category}<br />{material.level}</p></div>
             <h1>{material.title}</h1>
             <p>{material.description}</p>
-            <div className="material-hero-actions"><span>{material.readTime}</span><span>UPDATED 10 AUG 2026</span><button className={saved ? "saved" : ""} onClick={toggleSaved}>{saved ? "♥ SAVED" : "♡ SAVE GUIDE"}</button></div>
+            <div className="material-hero-actions"><span>{material.readTime}</span><span>{material.access === "paid" ? `PREMIUM · ${material.priceLabel}` : "FREE WITH LOGIN"}</span><span>UPDATED 10 AUG 2026</span><button className={saved ? "saved" : ""} onClick={toggleSaved}>{saved ? "♥ SAVED" : "♡ SAVE GUIDE"}</button></div>
             <div className="material-command"><span>$</span><code>{material.command}</code><CopyButton text={material.command} compact /></div>
           </header>
 
@@ -158,13 +162,13 @@ export default function LessonReader({ material, markdown, materials, previous, 
             {blocks.map((block, index) => <MarkdownBlock block={block} key={`${block.type}-${index}`} />)}
           </div>
 
-          <footer className="lesson-footer material-footer">
+          {access.mode === "full" ? <footer className="lesson-footer material-footer">
             <div className="guide-finished"><span>{done ? "✓" : material.index}</span><div><b>{done ? "GUIDE SELESAI" : "SUDAH SELESAI PRAKTIK?"}</b><p>Progress disimpan di browser ini.</p></div><button className={`complete-button ${done ? "is-done" : ""}`} onClick={toggleDone}>{done ? "MARK AS UNREAD" : "MARK AS COMPLETE ✓"}</button></div>
             <div className="lesson-pager">
               {previous ? <Link href={`/learn/${previous.slug}`}>←<span>PREVIOUS<small>{previous.shortTitle}</small></span></Link> : <span />}
               {next ? <Link href={`/learn/${next.slug}`}><span>NEXT<small>{next.shortTitle}</small></span>→</Link> : <Link href="/"><span>BACK TO<small>Library</small></span>→</Link>}
             </div>
-          </footer>
+          </footer> : <AccessGate material={material} access={access} />}
         </article>
 
         <aside className="toc-sidebar">
@@ -192,6 +196,22 @@ export default function LessonReader({ material, markdown, materials, previous, 
         </div>
       )}
     </div>
+  );
+}
+
+function AccountControl({ access, returnTo }: { access: ViewerAccess; returnTo: string }) {
+  if (!access.viewer) return (
+    <form action={signInWithGoogle} className="header-login-form">
+      <input type="hidden" name="returnTo" value={returnTo} />
+      <button className="profile-button google-profile" aria-label="Login dengan Google" disabled={!access.authConfigured}>G</button>
+    </form>
+  );
+
+  return (
+    <details className="viewer-menu">
+      <summary aria-label="Buka menu akun">{access.viewer.name.slice(0, 2).toUpperCase()}</summary>
+      <div><b>{access.viewer.name}</b><span>{access.viewer.email}</span><form action={signOut}><input type="hidden" name="returnTo" value={returnTo} /><button>LOGOUT →</button></form></div>
+    </details>
   );
 }
 
