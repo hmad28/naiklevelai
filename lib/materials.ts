@@ -11,6 +11,8 @@ export type MaterialMeta = {
   command: string;
   cover: string;
   coverAlt: string;
+  docsUrl: string;
+  docsLabel: string;
 };
 
 export const materials: MaterialMeta[] = [
@@ -27,6 +29,8 @@ export const materials: MaterialMeta[] = [
     command: "npm install -g 9router",
     cover: "/course-covers/9router.png",
     coverAlt: "Cover panduan instalasi dan setup 9Router berwarna oranye",
+    docsUrl: "https://github.com/decolua/9router#readme",
+    docsLabel: "github.com/decolua/9router",
   },
   {
     slug: "openclaw",
@@ -41,6 +45,8 @@ export const materials: MaterialMeta[] = [
     command: "openclaw status",
     cover: "/course-covers/openclaw.png",
     coverAlt: "Cover panduan instalasi dan setup OpenClaw berwarna hitam merah",
+    docsUrl: "https://docs.openclaw.ai/",
+    docsLabel: "docs.openclaw.ai",
   },
   {
     slug: "hermes",
@@ -55,6 +61,8 @@ export const materials: MaterialMeta[] = [
     command: "hermes setup --portal",
     cover: "/course-covers/hermes.png",
     coverAlt: "Cover panduan instalasi dan setup Hermes Agent berwarna biru",
+    docsUrl: "https://hermes-agent.nousresearch.com/docs",
+    docsLabel: "hermes-agent.nousresearch.com/docs",
   },
 ];
 

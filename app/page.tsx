@@ -55,7 +55,7 @@ export default function HomePage() {
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
           <a href="#paths">Learning paths</a>
-          <a href="#library">Library</a>
+          <Link href="/learn">Library</Link>
           <a href="#how">Cara belajar</a>
         </nav>
         <div className="nav-actions">
@@ -68,7 +68,7 @@ export default function HomePage() {
           <summary aria-label="Buka menu">MENU</summary>
           <nav>
             <a href="#paths">Learning paths</a>
-            <a href="#library">Library</a>
+            <Link href="/learn">Library</Link>
             <a href="#how">Cara belajar</a>
             <Link href="/learn/9router">Buka reader ↗</Link>
           </nav>
@@ -238,7 +238,7 @@ export default function HomePage() {
           <div className="library-grid">
             {library.map((item) => <LibraryCard key={item.title} {...item} />)}
           </div>
-          <div className="library-foot"><span>03 MATERIALS AVAILABLE</span><a href="#notify">Lihat semua materi →</a></div>
+          <div className="library-foot"><span>03 MATERIALS AVAILABLE</span><Link href="/learn">Lihat semua materi →</Link></div>
         </div>
       </section>
 
@@ -275,7 +275,7 @@ export default function HomePage() {
       <footer className="site-footer dark-grid">
         <div className="shell footer-top">
           <div><Link href="/" className="brand footer-brand"><span>NAIKLEVEL</span><b>AI</b><i>↑</i></Link><p>Practical AI knowledge platform.<br />Belajar. Bikin. Naik level.</p></div>
-          <div className="footer-links"><div><b>EXPLORE</b><a href="#paths">Learning paths</a><a href="#library">Library</a><Link href="/learn/openclaw">OpenClaw</Link></div><div><b>CONNECT</b><a href="https://www.instagram.com/naiklevel.aiofficial/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="mailto:hello@naiklevel.ai">Email ↗</a></div></div>
+          <div className="footer-links"><div><b>EXPLORE</b><a href="#paths">Learning paths</a><Link href="/learn">Semua materi</Link><Link href="/learn/openclaw">OpenClaw</Link></div><div><b>CONNECT</b><a href="https://www.instagram.com/naiklevel.aiofficial/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="mailto:hello@naiklevel.ai">Email ↗</a></div></div>
         </div>
         <div className="shell footer-bottom"><span>© 2026 NAIKLEVELAI</span><span>PRIVACY · TERMS</span></div>
         <div className="footer-word" aria-hidden="true">NAIKLEVEL↑</div>

@@ -27,6 +27,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeHeading, setActiveHeading] = useState("");
 
   useEffect(() => {
     const restoreState = window.setTimeout(() => {
@@ -46,6 +47,27 @@ export default function LessonReader({ material, markdown, materials, previous, 
       window.removeEventListener("keydown", handler);
     };
   }, [material.slug]);
+
+  useEffect(() => {
+    let frame = 0;
+    const updateActiveHeading = () => {
+      const current = headings.reduce((active, heading) => {
+        const element = document.getElementById(heading.id);
+        return element && element.getBoundingClientRect().top <= 170 ? heading.id : active;
+      }, headings[0]?.id ?? "");
+      setActiveHeading(current);
+      frame = 0;
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateActiveHeading);
+    };
+    frame = window.requestAnimationFrame(updateActiveHeading);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [headings]);
 
   const toggleDone = () => {
     const value = !done;
@@ -79,7 +101,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
 
       <div className="learn-shell">
         <aside className={`lesson-sidebar ${menuOpen ? "is-open" : ""}`}>
-          <div className="lesson-sidebar-head"><Link href="/">← HOME</Link><button onClick={() => setMenuOpen(false)} aria-label="Tutup navigasi">×</button></div>
+          <div className="lesson-sidebar-head"><Link href="/learn">← ALL MATERIALS</Link><button onClick={() => setMenuOpen(false)} aria-label="Tutup navigasi">×</button></div>
           <div className="course-identity"><span>FREE STARTER LIBRARY</span><h1>AI Tools<br />Setup.</h1><p>03 GUIDES · BAHASA INDONESIA</p></div>
           <nav className="material-nav" aria-label="Daftar materi">
             <b>INSTALASI & SETUP</b>
@@ -95,7 +117,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
         {menuOpen && <button className="sidebar-scrim" onClick={() => setMenuOpen(false)} aria-label="Tutup navigasi" />}
 
         <article className="lesson-article" id="lesson-content">
-          <div className="lesson-breadcrumb"><Link href="/">NAIKLEVELAI</Link><span>/</span><span>LIBRARY</span><span>/</span><b>{material.shortTitle.toUpperCase()}</b></div>
+          <div className="lesson-breadcrumb"><Link href="/">NAIKLEVELAI</Link><span>/</span><Link href="/learn">LIBRARY</Link><span>/</span><b>{material.shortTitle.toUpperCase()}</b></div>
           <figure className="material-cover">
             <div className="material-cover-frame">
               <Image src={material.cover} alt={material.coverAlt} fill priority sizes="(max-width: 760px) 100vw, 780px" />
@@ -110,6 +132,11 @@ export default function LessonReader({ material, markdown, materials, previous, 
             <div className="material-hero-actions"><span>{material.readTime}</span><span>UPDATED 10 AUG 2026</span><button className={saved ? "saved" : ""} onClick={toggleSaved}>{saved ? "♥ SAVED" : "♡ SAVE GUIDE"}</button></div>
             <div className="material-command"><span>$</span><code>{material.command}</code><CopyButton text={material.command} compact /></div>
           </header>
+
+          <aside className="official-docs-card">
+            <div><span>↗</span><div><b>SOURCE / OFFICIAL DOCS</b><p>Materi ini diringkas untuk praktik. Gunakan dokumentasi resmi untuk referensi versi dan fitur terbaru.</p></div></div>
+            <a href={material.docsUrl} target="_blank" rel="noreferrer"><span>Buka dokumentasi resmi</span><small>{material.docsLabel}</small><i>↗</i></a>
+          </aside>
 
           <div className="markdown-content">
             {blocks.map((block, index) => <MarkdownBlock block={block} key={`${block.type}-${index}`} />)}
@@ -126,7 +153,10 @@ export default function LessonReader({ material, markdown, materials, previous, 
 
         <aside className="toc-sidebar">
           <b>ON THIS PAGE</b>
-          {headings.slice(0, 12).map((heading) => <a className={heading.level === 3 ? "toc-sub" : ""} href={`#${heading.id}`} key={heading.id}>{heading.text}</a>)}
+          {headings.slice(0, 12).map((heading) => {
+            const active = activeHeading === heading.id;
+            return <a className={`${heading.level === 3 ? "toc-sub" : ""} ${active ? "is-active" : ""}`} href={`#${heading.id}`} aria-current={active ? "location" : undefined} key={heading.id}><span>{active ? "↗" : ""}</span>{heading.text}</a>;
+          })}
           <hr />
           <button onClick={toggleSaved}>{saved ? "♥ SAVED" : "♡ SAVE GUIDE"}</button>
           <p>{material.readTime}<br /><b>LAST UPDATED<br />10 AUG 2026</b></p>
