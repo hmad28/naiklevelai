@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { signInWithGoogle } from "@/app/auth/actions";
 import type { ViewerAccess } from "@/lib/access-types";
 import type { MaterialMeta } from "@/lib/materials";
 
@@ -21,10 +21,7 @@ function LoginGate({ material, configured }: { material: MaterialMeta; configure
         <span>PREVIEW SELESAI</span>
         <h2>Masuk untuk lanjut membaca.</h2>
         <p>Login menyimpan progress, bookmark, dan akses materi kamu di satu akun.</p>
-        <form action={signInWithGoogle}>
-          <input type="hidden" name="returnTo" value={`/learn/${material.slug}`} />
-          <button className="google-login" disabled={!configured}><i>G</i>{configured ? "LANJUTKAN DENGAN GOOGLE" : "LOGIN SEDANG DISIAPKAN"}<b>→</b></button>
-        </form>
+        {configured ? <Link className="google-login" href={`/login?next=${encodeURIComponent(`/learn/${material.slug}`)}`}><i>G</i><span>LANJUTKAN DENGAN GOOGLE</span><b>→</b></Link> : <span className="google-login is-disabled"><i>G</i><span>LOGIN SEDANG DISIAPKAN</span><b>—</b></span>}
         <small>Gratis · Tanpa password baru · Lanjut dari posisi terakhir</small>
       </div>
       <div className="gate-pattern" aria-hidden="true"><b>READ</b><b>KEEP</b><b>BUILD</b></div>

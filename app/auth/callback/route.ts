@@ -12,5 +12,8 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, request.url));
   }
 
-  return NextResponse.redirect(new URL(`${next}?auth=failed`, request.url));
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("next", next);
+  loginUrl.searchParams.set("error", "oauth");
+  return NextResponse.redirect(loginUrl);
 }

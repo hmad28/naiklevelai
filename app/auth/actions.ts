@@ -11,7 +11,7 @@ function safeReturnPath(value: FormDataEntryValue | null) {
 export async function signInWithGoogle(formData: FormData) {
   const returnTo = safeReturnPath(formData.get("returnTo"));
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect(`${returnTo}?auth=setup-required`);
+  if (!supabase) redirect(`/login?next=${encodeURIComponent(returnTo)}&error=setup`);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -19,7 +19,7 @@ export async function signInWithGoogle(formData: FormData) {
     options: { redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(returnTo)}` },
   });
 
-  if (error || !data.url) redirect(`${returnTo}?auth=failed`);
+  if (error || !data.url) redirect(`/login?next=${encodeURIComponent(returnTo)}&error=oauth`);
   redirect(data.url);
 }
 

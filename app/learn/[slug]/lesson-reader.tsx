@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { MaterialMeta } from "@/lib/materials";
 import type { ViewerAccess } from "@/lib/access-types";
-import { signInWithGoogle, signOut } from "@/app/auth/actions";
+import { signOut } from "@/app/auth/actions";
 import AccessGate from "./access-gate";
 
 type Block =
@@ -158,7 +158,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
             <a href={material.docsUrl} target="_blank" rel="noreferrer"><span>Buka dokumentasi resmi</span><small>{material.docsLabel}</small><i>↗</i></a>
           </aside>
 
-          <div className="markdown-content">
+          <div className={`markdown-content ${access.mode !== "full" ? "has-content-fade" : ""}`}>
             {blocks.map((block, index) => <MarkdownBlock block={block} key={`${block.type}-${index}`} />)}
           </div>
 
@@ -168,7 +168,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
               {previous ? <Link href={`/learn/${previous.slug}`}>←<span>PREVIOUS<small>{previous.shortTitle}</small></span></Link> : <span />}
               {next ? <Link href={`/learn/${next.slug}`}><span>NEXT<small>{next.shortTitle}</small></span>→</Link> : <Link href="/"><span>BACK TO<small>Library</small></span>→</Link>}
             </div>
-          </footer> : <AccessGate material={material} access={access} />}
+          </footer> : <><div className="reader-fade-bridge" aria-hidden="true"><i /><i /><i /></div><AccessGate material={material} access={access} /></>}
         </article>
 
         <aside className="toc-sidebar">
@@ -201,10 +201,7 @@ export default function LessonReader({ material, markdown, materials, previous, 
 
 function AccountControl({ access, returnTo }: { access: ViewerAccess; returnTo: string }) {
   if (!access.viewer) return (
-    <form action={signInWithGoogle} className="header-login-form">
-      <input type="hidden" name="returnTo" value={returnTo} />
-      <button className="profile-button google-profile" aria-label="Login dengan Google" disabled={!access.authConfigured}>G</button>
-    </form>
+    <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className={`profile-button google-profile ${!access.authConfigured ? "is-disabled" : ""}`} aria-label="Buka halaman login dengan Google">G</Link>
   );
 
   return (
