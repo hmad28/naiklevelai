@@ -1,0 +1,63 @@
+export type MaterialMeta = {
+  slug: "9router" | "openclaw" | "hermes";
+  index: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  category: string;
+  level: string;
+  readTime: string;
+  accent: "lime" | "teal" | "coral";
+  command: string;
+};
+
+export const materials: MaterialMeta[] = [
+  {
+    slug: "9router",
+    index: "01",
+    title: "Instalasi & Setup 9Router",
+    shortTitle: "9Router",
+    description: "Satu gateway lokal untuk menghubungkan AI coding tools ke banyak provider dan model.",
+    category: "AI ROUTER",
+    level: "BEGINNER",
+    readTime: "12 MIN READ",
+    accent: "lime",
+    command: "npm install -g 9router",
+  },
+  {
+    slug: "openclaw",
+    index: "02",
+    title: "Instalasi & Setup OpenClaw",
+    shortTitle: "OpenClaw",
+    description: "Pasang personal AI assistant dengan tools, memory, skills, channel, dan automation.",
+    category: "AI AGENT",
+    level: "BEGINNER",
+    readTime: "14 MIN READ",
+    accent: "teal",
+    command: "openclaw status",
+  },
+  {
+    slug: "hermes",
+    index: "03",
+    title: "Instalasi & Setup Hermes Agent",
+    shortTitle: "Hermes Agent",
+    description: "Jalankan open-source AI agent dari Nous Research di Windows atau Linux.",
+    category: "AI AGENT",
+    level: "BEGINNER",
+    readTime: "13 MIN READ",
+    accent: "coral",
+    command: "hermes setup --portal",
+  },
+];
+
+export function getMaterial(slug: string) {
+  return materials.find((material) => material.slug === slug);
+}
+
+export function getAdjacentMaterial(slug: string) {
+  const index = materials.findIndex((material) => material.slug === slug);
+  return {
+    previous: index > 0 ? materials[index - 1] : undefined,
+    next: index >= 0 && index < materials.length - 1 ? materials[index + 1] : undefined,
+  };
+}

@@ -15,7 +15,9 @@ Buka `http://localhost:3000`.
 
 - `/` — homepage dan learning paths
 - `/kelas-openclaw` — alias menuju course reader
-- `/learn/openclaw/getting-started` — contoh lesson interaktif
+- `/learn/9router` — panduan instalasi dan setup 9Router
+- `/learn/openclaw` — panduan instalasi dan setup OpenClaw
+- `/learn/hermes` — panduan instalasi dan setup Hermes Agent
 
 ## Cek produksi
 

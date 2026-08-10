@@ -38,9 +38,9 @@ const paths = [
 ];
 
 const library = [
-  { type: "AGENT", title: "OpenClaw dari Nol", meta: "12 LESSONS", color: "teal", art: "terminal" },
-  { type: "GUIDE", title: "Prompt yang Bisa Dipakai Ulang", meta: "6 MIN READ", color: "blue", art: "prompt" },
-  { type: "WORKFLOW", title: "Ngoding Bareng AI", meta: "08 LESSONS", color: "coral", art: "code" },
+  { type: "AI ROUTER", title: "Instalasi & Setup 9Router", meta: "12 MIN READ", color: "teal", art: "terminal", href: "/learn/9router" },
+  { type: "AI AGENT", title: "Instalasi & Setup OpenClaw", meta: "14 MIN READ", color: "blue", art: "prompt", href: "/learn/openclaw" },
+  { type: "AI AGENT", title: "Instalasi & Setup Hermes", meta: "13 MIN READ", color: "coral", art: "code", href: "/learn/hermes" },
 ];
 
 export default function HomePage() {
@@ -58,8 +58,8 @@ export default function HomePage() {
           <a href="#how">Cara belajar</a>
         </nav>
         <div className="nav-actions">
-          <Link className="text-link" href="/learn/openclaw/getting-started">Masuk</Link>
-          <Link className="button button-lime button-small" href="/learn/openclaw/getting-started">
+          <Link className="text-link" href="/learn/9router">Masuk</Link>
+          <Link className="button button-lime button-small" href="/learn/9router">
             Mulai belajar <Arrow />
           </Link>
         </div>
@@ -69,7 +69,7 @@ export default function HomePage() {
             <a href="#paths">Learning paths</a>
             <a href="#library">Library</a>
             <a href="#how">Cara belajar</a>
-            <Link href="/learn/openclaw/getting-started">Buka reader ↗</Link>
+            <Link href="/learn/9router">Buka reader ↗</Link>
           </nav>
         </details>
       </header>
@@ -87,7 +87,7 @@ export default function HomePage() {
             </p>
             <div className="hero-actions">
               <a className="button button-lime" href="#paths">Explore learning paths <Arrow /></a>
-              <Link className="button-link" href="/learn/openclaw/getting-started">Baca materi gratis <span>→</span></Link>
+              <Link className="button-link" href="/learn/9router">Baca materi gratis <span>→</span></Link>
             </div>
             <div className="micro-proof">
               <span className="pulse-dot" />
@@ -123,7 +123,7 @@ export default function HomePage() {
                     <p className="cursor-line">_</p>
                   </div>
                   <div className="window-progress"><span /></div>
-                  <div className="course-foot"><b>3 / 12 LESSONS</b><b>CONTINUE →</b></div>
+                  <div className="course-foot"><b>1 / 3 GUIDES</b><b>CONTINUE →</b></div>
                 </div>
               </div>
             </div>
@@ -131,7 +131,12 @@ export default function HomePage() {
           </div>
         </div>
         <div className="hero-ticker" aria-hidden="true">
-          <div>LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑ LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑</div>
+          <div className="ticker-track">
+            <span>LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑</span>
+            <span>LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑</span>
+            <span>LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑</span>
+            <span>LEARN ↑ BUILD ↑ AUTOMATE ↑ SHIP ↑ REPEAT ↑</span>
+          </div>
         </div>
       </section>
 
@@ -179,8 +184,8 @@ export default function HomePage() {
               <p className="kicker"><span>02</span> FEATURED PATH / AGENT</p>
               <h2>OPENCLAW<br /><em>dari Nol.</em></h2>
               <p>Setup environment, hubungkan model AI, buat agent pertama, lalu jalankan workflow nyata—dijelaskan dalam Bahasa Indonesia.</p>
-              <div className="feature-meta"><span>BEGINNER FRIENDLY</span><span>~90 MIN READ</span><span>12 LESSONS</span></div>
-              <Link className="button button-lime" href="/learn/openclaw/getting-started">Mulai materi gratis <Arrow /></Link>
+              <div className="feature-meta"><span>BEGINNER FRIENDLY</span><span>14 MIN READ</span><span>FULL SETUP GUIDE</span></div>
+              <Link className="button button-lime" href="/learn/openclaw">Mulai materi gratis <Arrow /></Link>
             </div>
             <div className="featured-art">
               <div className="code-card code-back"><span>CONFIG.JSON</span><pre>{`{\n  "agent": "ready"\n}`}</pre></div>
@@ -251,7 +256,7 @@ export default function HomePage() {
               <p className="kicker"><span>↑</span> START WITH OPENCLAW</p>
               <h2>Siap buat<br /><em>naik level?</em></h2>
               <p>Mulai dari materi gratis. Buka reader, ikuti langkahnya, dan bikin agent pertama kamu jalan.</p>
-              <Link className="button button-lime" href="/learn/openclaw/getting-started">Buka lesson pertama <Arrow /></Link>
+              <Link className="button button-lime" href="/learn/9router">Buka materi pertama <Arrow /></Link>
             </div>
             <div className="cta-terminal">
               <div className="window-bar"><span>YOUR PROGRESS</span><span>03 / 12</span></div>
@@ -269,7 +274,7 @@ export default function HomePage() {
       <footer className="site-footer dark-grid">
         <div className="shell footer-top">
           <div><Link href="/" className="brand footer-brand"><span>NAIKLEVEL</span><b>AI</b><i>↑</i></Link><p>Practical AI knowledge platform.<br />Belajar. Bikin. Naik level.</p></div>
-          <div className="footer-links"><div><b>EXPLORE</b><a href="#paths">Learning paths</a><a href="#library">Library</a><Link href="/learn/openclaw/getting-started">OpenClaw</Link></div><div><b>CONNECT</b><a href="https://www.instagram.com/naiklevel.aiofficial/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="mailto:hello@naiklevel.ai">Email ↗</a></div></div>
+          <div className="footer-links"><div><b>EXPLORE</b><a href="#paths">Learning paths</a><a href="#library">Library</a><Link href="/learn/openclaw">OpenClaw</Link></div><div><b>CONNECT</b><a href="https://www.instagram.com/naiklevel.aiofficial/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="mailto:hello@naiklevel.ai">Email ↗</a></div></div>
         </div>
         <div className="shell footer-bottom"><span>© 2026 NAIKLEVELAI</span><span>PRIVACY · TERMS</span></div>
         <div className="footer-word" aria-hidden="true">NAIKLEVEL↑</div>
@@ -283,7 +288,7 @@ function ReaderMockup() {
     <div className="reader-window">
       <div className="reader-topbar"><span className="reader-logo">NL↑</span><span className="fake-search">⌘ &nbsp; Cari materi, command, error...</span><span className="reader-user">DP</span></div>
       <div className="reader-layout">
-        <aside className="reader-nav"><b>OPENCLAW DARI NOL</b><small>GETTING STARTED</small><span className="complete">✓ &nbsp;Overview</span><span className="active">02 &nbsp;Install OpenClaw</span><span>03 &nbsp;Connect provider</span><span>04 &nbsp;Create an agent</span><span>05 &nbsp;Run first task</span><div className="reader-mini-progress"><i /><small>2 / 12 COMPLETE</small></div></aside>
+        <aside className="reader-nav"><b>OPENCLAW SETUP</b><small>ON THIS GUIDE</small><span className="complete">✓ &nbsp;Apa itu OpenClaw</span><span className="active">02 &nbsp;Instalasi Windows</span><span>03 &nbsp;Instalasi Linux</span><span>04 &nbsp;Setup pertama</span><span>05 &nbsp;Troubleshooting</span><div className="reader-mini-progress"><i /><small>READING GUIDE 02</small></div></aside>
         <article className="reader-content"><small>02 / INSTALLATION</small><h3>Install OpenClaw</h3><p>Sebelum mulai, pastikan Node.js sudah terpasang di perangkat kamu.</p><div className="goal-box"><b>GOAL</b><span>OpenClaw terpasang dan siap diinisialisasi.</span></div><h4>01 — CHECK NODE</h4><div className="reader-code"><div><span>TERMINAL</span><button>COPY</button></div><pre><i>$</i> node --version{`\n`}<strong>v24.3.0</strong></pre></div><div className="checkpoint"><b>✓ CHECKPOINT</b><p>Kalau terminal menampilkan nomor versi, environment kamu sudah siap.</p></div></article>
         <aside className="reader-toc"><b>ON THIS PAGE</b><a className="current">Requirements</a><a>Check Node</a><a>Installation</a><a>Testing</a><a>Next step</a><hr /><span>♡ SAVE LESSON</span></aside>
       </div>
@@ -291,9 +296,9 @@ function ReaderMockup() {
   );
 }
 
-function LibraryCard({ type, title, meta, color, art }: { type: string; title: string; meta: string; color: string; art: string }) {
+function LibraryCard({ type, title, meta, color, art, href }: { type: string; title: string; meta: string; color: string; art: string; href: string }) {
   return (
-    <article className="library-card">
+    <Link className="library-card" href={href}>
       <div className={`library-art art-${color}`}>
         {art === "terminal" && <div className="mini-terminal"><span>$ openclaw init</span><b>✓ agent ready</b></div>}
         {art === "prompt" && <div className="prompt-sheet"><small>PROMPT / 04</small><b>Berikan konteks →<br />tetapkan output →<br />uji hasilnya.</b></div>}
@@ -301,6 +306,6 @@ function LibraryCard({ type, title, meta, color, art }: { type: string; title: s
         <b className="art-label">{type}</b>
       </div>
       <div className="library-info"><span>{type}</span><h3>{title}</h3><div><b>{meta}</b><Arrow /></div></div>
-    </article>
+    </Link>
   );
 }
