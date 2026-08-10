@@ -232,8 +232,8 @@ function CopyButton({ text, compact = false }: { text: string; compact?: boolean
 
 function inline(text: string) {
   text = cleanMarkdownEscapes(text);
-  return text.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\)|https?:\/\/[^\s]+|\*\*.*?\*\*|\*[^*]+\*|`.*?`)/g).filter(Boolean).map((part, index) => {
-    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+  return text.split(/(\[[^\]]+\]\((?:https?:\/\/|\/)[^)]+\)|https?:\/\/[^\s]+|\*\*.*?\*\*|\*[^*]+\*|`.*?`)/g).filter(Boolean).map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)$/);
     if (link) return <a href={link[2]} target="_blank" rel="noreferrer" key={index}>{link[1]} ↗</a>;
     if (/^https?:\/\//.test(part)) return <a href={part} target="_blank" rel="noreferrer" key={index}>{part} ↗</a>;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;

@@ -1,757 +1,505 @@
-**VOL. 01**
+# Build Your AI Stack
 
-# **AI-Native Setup**
+AI stack yang bagus bukan stack dengan logo paling banyak. Stack yang bagus membuat kamu tahu **tool mana yang dipakai, model mana yang bekerja, data dikirim ke mana, dan apa yang harus dicek ketika hasilnya salah**.
 
-## *Panduan Praktis Menyiapkan AI: 9Router, CLI, Skills, OpenClaw, Hermes, dan Multi-Agent*
+Guide ini akan membangun setup secara bertahap. Kita mulai dari satu jalur kerja yang stabil, lalu menambahkan router, context, Skills, MCP, dan always-on agent hanya ketika memang dibutuhkan.
 
-**THE AI-NATIVE SERIES**
+> **Target akhir:** satu coding agent yang sudah terhubung ke model, memahami project, bisa mengikuti SOP, dan tetap berada di bawah kontrol kamu.
 
-**Hammad Matt**
+## 01 — Gambaran Stack yang Akan Dibangun
 
-Fullstack Developer & Security Researcher
+Kita akan memakai pola sederhana berikut:
 
-[hammad.biz.id](https://www.hammad.biz.id/)
+```text
+Kamu
+  ↓
+Coding CLI — Codex / Claude Code / OpenCode
+  ↓
+9Router — endpoint, routing, quota, fallback
+  ↓
+Provider — tempat akses model berada
+  ↓
+Model AI — mesin yang mengerjakan request
+  ↓
+Tools — file, terminal, browser, Git, dan MCP
+```
 
-*Kalau lo baru masuk dunia AI, masalah pertama biasanya bukan kekurangan tool. Justru kebalikannya: terlalu banyak model, provider, CLI, router, agent, dan istilah yang bikin bingung mau mulai dari mana.*
+Tidak semua orang membutuhkan seluruh lapisan itu. Kalau satu coding CLI yang login langsung ke provider resmi sudah cukup, gunakan setup tersebut. Tambahkan 9Router ketika kamu mulai memakai beberapa provider, butuh fallback, atau ingin satu endpoint untuk beberapa tool.
 
-| CATATAN PENTINGBagian 'AI murah' di buku ini bukan berarti beli akun curian, cookie orang, atau credential hasil sharing ilegal. Maksudnya adalah menyusun kombinasi subscription, API, model murah, dan routing supaya biaya lebih efisien tanpa mengambil akses yang bukan hak kita. |
-| :---- |
+### Hasil yang Harus Kamu Punya
 
-**PART 0**
+- Satu coding CLI yang benar-benar kamu pahami.
+- Satu provider atau model yang sudah lolos pengujian.
+- Satu folder eksperimen yang aman untuk latihan.
+- Satu context file yang menjelaskan aturan project.
+- Satu cara mengecek perubahan sebelum diterima.
 
-# **Sebelum Install Apa Pun**
+> Jangan install semuanya sekaligus. Setup yang kecil tetapi bisa kamu debug jauh lebih berguna daripada sepuluh tool yang tidak kamu pahami.
 
-Mungkin lo pernah ada di fase ini: buka X, YouTube, atau Discord, lalu semua orang bilang tool yang mereka pakai paling bagus. Ada yang nyuruh langganan model A, ada yang bilang cukup API murah, ada yang pakai coding agent di terminal, ada yang bikin agent jalan 24 jam. Akhirnya bukannya mulai kerja, kita malah sibuk ngumpulin tool. Volume ini gue tulis buat ngerapihin kekacauan itu dari dasar.
+## 02 — Kenali Enam Komponen Utama
 
-| PEGANG PRINSIP INIAI dipakai untuk memperbesar kemampuan kita, bukan menghapus tanggung jawab. Kalau AI menghasilkan code atau keputusan yang salah, kita tetap orang yang harus mengecek dan memperbaikinya. |
-| :---- |
+Istilah AI sering tercampur, padahal setiap komponen mempunyai pekerjaan berbeda.
 
-# **01 — Gue Juga Pernah Bingung Mau Pakai Apa**
+| Komponen | Contoh | Fungsi |
+| --- | --- | --- |
+| Model | GPT, Claude, Gemini, Kimi, GLM | Memproses instruksi dan menghasilkan respons. |
+| Provider | OpenAI, Anthropic, Google, OpenRouter | Menyediakan akses, autentikasi, quota, dan billing. |
+| Router | 9Router | Mengarahkan request ke provider atau model yang dipilih. |
+| Coding agent | Codex, Claude Code, OpenCode | Membaca repository, mengedit file, dan menjalankan command. |
+| Skill | `SKILL.md` atau SOP agent | Menyimpan cara kerja yang dapat dipakai ulang. |
+| MCP | GitHub, database, browser, internal tools | Memberikan agent akses ke tool atau data eksternal. |
 
-Nama gue Hammad. Saat buku ini gue tulis, gue masih 17 tahun dan kelas 3 SMA, tapi sehari-hari gue sudah ngerjain project sebagai fullstack developer dan belajar security research. Dalam proses itu gue cukup sering pindah-pindah model, nyobain coding agent, utak-atik API, bikin instruction file, dan nyari cara supaya AI yang gue pakai nggak cuma pintar di chat, tapi benar-benar enak dipakai kerja.
+Pemisahan ini penting saat terjadi error. Kalau coding agent gagal, penyebabnya belum tentu model. Bisa saja provider sedang limit, endpoint router salah, context project kurang jelas, atau tool tidak mempunyai permission.
 
-Sebagian project dan eksperimen gue bisa lo lihat di hammad.biz.id. Yang paling terasa buat gue bukan sekadar 'AI bikin coding lebih cepat', tapi bagaimana setup yang benar bikin satu orang bisa punya workflow yang dulu terasa seperti butuh beberapa alat dan beberapa orang sekaligus. Sebaliknya, setup yang berantakan bikin waktu habis buat login, ganti model, mindahin context, atau benerin config.
+### Urutan Debug yang Benar
 
-Gue juga pernah ada di fase pengin install semuanya. Lama-lama gue sadar: stack AI yang bagus bukan stack dengan logo terbanyak. Yang penting adalah kita tahu fungsi tiap bagian, tahu mana yang benar-benar dibutuhkan, dan bisa mengganti satu komponen tanpa merusak seluruh workflow. Itu mindset yang bakal kita pakai sepanjang buku ini.
+```text
+Provider bisa dipakai?
+  ↓ ya
+Model lolos test di 9Router?
+  ↓ ya
+Endpoint dan API key benar?
+  ↓ ya
+Coding CLI bisa membaca project?
+  ↓ ya
+Baru cek prompt, context, Skills, dan tools.
+```
 
-*Tujuan Volume 01 bukan bikin laptop lo penuh tool. Tujuannya bikin lo punya satu meja kerja AI yang rapi, murah, fleksibel, dan benar-benar kepakai.*
+## 03 — Pilih Jalur Akses AI
 
-# **02 — Kenapa Setup Itu Penting?**
+Sebelum menginstall router, tentukan dari mana akses model kamu berasal.
 
-Anggap aja lo punya tim kecil. Ada orang yang jago nulis, ada yang jago riset, ada yang jago coding, dan ada yang cuma dipanggil kalau masalahnya susah. Lo tentu nggak akan kasih semua pekerjaan ke orang yang paling mahal. AI juga begitu. Model yang mahal nggak harus dipakai untuk semua tugas, dan model yang murah nggak berarti nggak berguna.
+| Jalur | Cocok untuk | Catatan |
+| --- | --- | --- |
+| Login resmi CLI | Pemula yang memakai satu ekosistem | Paling sederhana karena autentikasi ditangani tool resmi. |
+| API provider resmi | Workflow yang butuh kontrol billing dan automation | Biaya mengikuti pemakaian dan membutuhkan API key. |
+| Aggregator | Orang yang ingin mengakses banyak model dari satu akun | Periksa harga, model ID, dan kebijakan providernya. |
+| Router lokal | Beberapa provider, beberapa CLI, atau fallback | Menambah fleksibilitas sekaligus satu lapisan yang perlu dirawat. |
 
-Di sinilah konsep model, provider, router, agent, skill, dan MCP mulai berguna. Bukan supaya kedengarannya canggih, tapi supaya kita bisa membagi pekerjaan. Misalnya: satu model buat coding berat, model murah buat merangkum log, router buat memilih jalur, coding agent buat mengerjakan task di repository, dan skill buat menyimpan SOP supaya kita nggak mengulang instruksi dari nol setiap saat.
+> **Subscription bukan API key.** ChatGPT Plus atau subscription AI lain tidak otomatis memberi API key yang boleh ditempel ke aplikasi mana pun. Gunakan login resmi yang disediakan tool, atau API yang memang didokumentasikan oleh provider.
 
-* Kalau cuma butuh ngobrol dan belajar, satu aplikasi AI saja mungkin sudah cukup.  
-* Kalau mulai coding serius, coding agent dan instruction file mulai terasa gunanya.  
-* Kalau pakai banyak model/provider, router membantu supaya pindah jalur nggak ribet.  
-* Kalau ada tugas berulang, skill atau automation bisa menyimpan cara kerja kita.  
-* Kalau prosesnya menyentuh data sensitif atau biaya besar, manusia tetap harus punya kontrol terakhir.
+Jangan pernah memakai cookie browser, session token, akun curian, atau credential sharing sebagai pengganti API. Selain berisiko terhadap akun, kamu juga tidak tahu siapa yang bisa melihat request dan data project.
 
-| BAYANGKAN BEGINIAI itu bukan mesin yang selalu benar. Perlakukan seperti rekan kerja yang sangat cepat dan banyak baca, tapi kadang salah paham, lupa konteks, atau terlalu yakin dengan jawabannya. |
-| :---- |
+## 04 — Siapkan Environment
 
-# **03 — Bukan Soal Punya AI Paling Mahal**
+Untuk setup 9Router dan coding CLI berbasis Node.js, siapkan:
 
-AI sudah pelan-pelan berubah dari 'website buat nanya' menjadi bagian dari development environment. Sekarang coding agent bisa membaca repository, mengedit banyak file, menjalankan test, dan mengikuti petunjuk dari file seperti AGENTS.md atau CLAUDE.md. Jadi kemampuan pentingnya bukan cuma tahu model apa yang sedang hype, tapi tahu bagaimana menyusun lingkungan kerja supaya model dan agent bekerja sesuai kebutuhan kita.
+- Node.js versi modern.
+- npm.
+- Git.
+- PowerShell, Terminal, atau WSL.
+- Folder project latihan yang tidak berisi credential production.
 
-Dunia kerja juga ikut berubah. Riset Stanford menunjukkan tekanan yang lebih besar pada sebagian pekerja muda di pekerjaan yang sangat terekspos generative AI. Ini bukan ramalan bahwa semua junior bakal hilang, tapi sinyal bahwa tugas rutin makin mudah dibantu mesin. Di titik ini, sekadar bisa membuka AI bukan lagi keunggulan. Cara kita mengoperasikan AI-lah yang mulai membedakan.
+Cek environment:
 
-Di sisi lain, software development dan information security tetap termasuk bidang yang diproyeksikan tumbuh. Buat gue, pesan yang paling masuk akal sederhana: jangan berlomba melawan AI dalam hal mengetik cepat. Belajar memakainya sebagai alat kerja, lalu naikkan kemampuan di bagian yang masih butuh pemahaman, keputusan, dan tanggung jawab manusia.
+```bash
+node -v
+npm -v
+git --version
+```
 
-*AI yang mahal belum tentu bikin workflow bagus. Workflow yang jelas justru bisa bikin model biasa terasa jauh lebih berguna.*
+Kalau ketiganya menampilkan nomor versi, lanjutkan. Kalau belum, install Node.js versi LTS dan Git dari sumber resminya, lalu buka terminal baru.
 
-# **04 — Medvi: Yang Hebat Bukan Satu AI, tapi Sistem Kerjanya**
+### Buat Workspace Eksperimen
 
-Cerita Medvi menurut gue pas banget buat Volume 01 karena yang menarik bukan cuma angka bisnisnya. Matthew Gallagher membangun bisnis telehealth itu dalam waktu sekitar dua bulan dengan US$20.000 untuk software dan bulan pertama marketing, lalu memakai lebih dari selusin tool AI untuk berbagai pekerjaan. Ada AI untuk coding, copy, gambar, video, customer service, analisis bisnis, sampai agent yang menghubungkan beberapa sistem.
+```powershell
+mkdir ai-stack-lab
+cd ai-stack-lab
+git init
+```
 
-Pada 2025, Medvi mencatat US$401 juta penjualan dan menurut laporan The New York Times pada April 2026 sedang menuju US$1,8 miliar penjualan. Tim intinya tetap sangat kecil, walaupun mereka memakai contractor, platform telehealth, agency, lawyer, accountant, dan partner eksternal. Jadi ceritanya bukan 'dua orang melakukan semuanya sendirian'. Justru pelajarannya adalah bagaimana tim kecil menggabungkan banyak layanan menjadi satu mesin kerja.
+Gunakan workspace ini untuk test pertama. Jangan langsung mencoba agent di repository kerja yang besar atau berisi file sensitif.
 
-ANGKA PENTING DARI CASE STUDY: ±2 bulan untuk mulai • US$20.000 untuk software \+ bulan pertama marketing • US$401 juta penjualan pada 2025 • 250.000 customer di akhir 2025 • 16,2% net profit atau sekitar US$65 juta • menuju US$1,8 miliar penjualan pada 2026, berdasarkan laporan NYT.
+> **Checkpoint:** terminal sudah mengenali Node.js, npm, dan Git; kamu juga sudah berada di folder eksperimen.
 
-Kalau kita lihat sebagai sebuah stack, pola Medvi gampang dipahami: mereka tidak mencari satu 'super AI'. Mereka menggabungkan beberapa model, generator media, voice tool, agent, software pihak ketiga, dan manusia. Masing-masing punya tugas. Ini mirip dengan apa yang akan kita bangun di buku ini, tentu dalam skala yang jauh lebih kecil dan cocok buat developer individual.
+## 05 — Install dan Jalankan 9Router
 
-Dan setup yang kuat tetap bisa gagal. Bot Medvi pernah mengarang harga dan menyebut produk yang sebenarnya tidak dijual. Ketika customer ingin bicara ke manusia, sistem sempat melempar telepon ke nomor Gallagher sendiri sampai muncul lebih dari 1.000 panggilan. Ini contoh sederhana bahwa automation tanpa batas dan fallback yang jelas bisa berubah jadi masalah.
+9Router menjadi gateway lokal antara coding CLI dan provider. Tool cukup diarahkan ke satu endpoint, sementara model dan fallback dikelola dari dashboard.
 
-Saat bisnisnya makin besar, mereka menambah law firm, accounting firm, media agency, contractor engineer, dan human account manager. Buat gue ini penting: tujuan AI bukan menghapus manusia dari diagram. Tujuannya adalah menempatkan manusia di bagian yang paling membutuhkan judgment, sementara pekerjaan lain dibantu sistem.
+Install secara global:
 
-*Stack yang bagus bukan yang paling ramai. Stack yang bagus adalah yang bikin lo tahu: tugas ini lewat mana, pakai model apa, biayanya berapa, dan siapa yang bertanggung jawab kalau hasilnya salah.*
+```bash
+npm install -g 9router
+```
 
-Karena itu, setelah opening ini kita nggak langsung lompat ke install 15 aplikasi. Kita mulai dari mengenali komponennya, lalu bangun pelan-pelan: satu model, satu agent, baru tambah router, skill, MCP, OpenClaw, atau Hermes ketika memang ada masalah yang perlu diselesaikan.
+Jalankan:
 
-# **05 — Apa yang Akan Kita Bangun di Volume Ini**
+```bash
+9router
+```
 
-Target akhirnya sederhana: lo punya AI stack yang bisa dipakai belajar dan kerja tanpa bikin kepala penuh. Kita akan bahas model dan provider, cara memilih akses yang masuk akal, 9Router, coding CLI, instruction files, skills, MCP, OpenClaw, Hermes, multi-agent, biaya, keamanan credential, dan troubleshooting. Semua istilah teknis bakal kita terjemahkan dulu ke bahasa manusia sebelum dipakai.
+Dashboard lokal tersedia di:
 
-Kalau lo pemula total, ikuti urutannya. Jangan install semua sekaligus. Satu tool yang lo pahami jauh lebih berguna daripada sepuluh tool yang cuma pernah lo screenshot dari tutorial.
+```text
+http://localhost:20128
+```
 
-| SEBELUM LANJUTMulai bagian ini kita berhenti debat soal perlu atau tidak perlu memakai AI. Fokus kita adalah membangun setup yang rapi: tool yang tepat, biaya yang masuk akal, dan batas akses yang jelas. |
-| :---- |
+Endpoint OpenAI-compatible yang nanti dipakai tool adalah:
 
-**PART I**
+```text
+http://localhost:20128/v1
+```
 
-# **Kenalan dengan Komponen AI Sebelum Install Apa Pun**
+### Hubungkan Provider
 
-# **06 — Model, Provider, Router, Agent, Skill, dan MCP Itu Apa?**
+Di dashboard 9Router:
 
-Sebelum install macam-macam, kita perlu tahu siapa melakukan apa. Banyak pemula menyebut semuanya 'AI', padahal model, provider, router, dan agent itu beda fungsi. Kalau dibedakan dari awal, nanti jauh lebih gampang saat ada error atau saat mau menekan biaya.
+- Buka menu **Providers**.
+- Pilih provider yang ingin digunakan.
+- Login dengan metode resmi atau masukkan API key yang sesuai.
+- Pilih satu model terlebih dahulu.
+- Jalankan test dari dashboard.
 
-KAMUS MINI — model \= 'otak' AI; provider \= layanan tempat kita mengakses model; router \= pengatur jalur request; agent \= AI yang bisa menjalankan langkah kerja; skill \= SOP/instruksi yang bisa dipakai ulang; MCP \= cara standar menghubungkan AI ke tool atau data lain.
+Kalau menggunakan custom endpoint, pastikan tiga data berikut sama persis dengan dokumentasi provider:
 
-| Bagian | Contoh | Bahasa gampangnya |
-| :---- | :---- | :---- |
-| Model | GPT / Claude / Gemini / Kimi / GLM | Mesin yang memproses prompt dan menghasilkan jawaban. |
-| Provider | OpenAI / Anthropic / Google / OpenRouter | Layanan yang memberi akses, billing, kuota, dan endpoint. |
-| Router / Gateway | 9Router / LiteLLM | Pengatur jalur: memilih request dikirim ke model/provider mana. |
-| Coding Agent | Codex / Claude Code / Gemini CLI / OpenCode | AI yang bisa membaca project, mengubah file, dan menjalankan command. |
-| Always-on Agent | OpenClaw / Hermes Agent | Agent yang bisa terus hidup, menerima tugas, memakai memory, dan menjalankan workflow. |
-| Skill | SKILL.md / agent skill | SOP/instruksi yang bisa dipakai ulang untuk pekerjaan tertentu. |
-| MCP / Tools | GitHub, DB, browser, internal tool | Jembatan yang memberi agent akses ke tool atau data luar. |
+```text
+Base URL : https://provider.example/v1
+API Key  : sk-xxxxxxxx
+Model ID : nama-model-yang-tersedia
+```
 
-## **Kenapa Harus Dibedakan?**
+Jangan melanjutkan ke coding CLI sebelum model berhasil menjawab dari dashboard 9Router. Ini membuat troubleshooting jauh lebih singkat.
 
-Misalnya hasil Codex tiba-tiba jelek. Belum tentu model AI-nya yang jelek. Bisa jadi instruksi project-nya kurang jelas, agent membaca konteks yang salah, router mengarahkannya ke model yang kurang cocok, atau agent diberi akses terlalu luas. Kalau semua dianggap satu benda bernama 'AI', kita bakal susah mencari sumber masalahnya.
+### Buat Endpoint untuk Tool
 
-Keuntungan lain: kita bisa mengganti satu bagian tanpa membongkar semuanya. Ibarat komputer, lo bisa ganti monitor tanpa harus ganti motherboard. Coding agent yang sama bisa memakai model atau provider lain selama koneksinya kompatibel.
+Masuk ke menu **Endpoint & API Key**, lalu:
 
-| YOU ↓Coding Agent / Always-on Agent ↓Router / Gateway ↓Provider ↓Model ↓Tools, Files, APIs, Browser, Terminal |
-| :---- |
+- Buat API key lokal.
+- Pilih model utama.
+- Tambahkan satu fallback hanya jika diperlukan.
+- Simpan endpoint, API key, dan model alias.
 
-# 07 — Pilih Akses AI Sebelum Nyambung ke Router
+```text
+Base URL : http://localhost:20128/v1
+API Key  : key dari dashboard 9Router
+Model    : model atau combo yang sudah dites
+```
 
-Sebelum install 9Router atau coding agent, tentukan dulu AI-nya mau datang dari mana. Ini bagian yang sering bikin pemula bingung karena akun ChatGPT, API key, provider, dan marketplace kelihatannya seperti barang yang sama, padahal beda.
+> **Checkpoint:** provider berstatus connected dan test model dari dashboard berhasil.
 
-## Jalur yang Paling Gampang Dipahami
+## 06 — Pilih Satu Coding CLI
 
-* API/provider resmi: cocok kalau lo butuh koneksi yang stabil, billing jelas, dan memang mau dipakai untuk automation atau coding agent.  
-* Aggregator seperti OpenRouter: satu akun dan satu API bisa memberi akses ke banyak model. Ini salah satu jalur yang enak kalau tujuan lo memang mau routing beberapa model.  
-* Provider/model lain seperti DeepSeek atau Xiaomi MiMo: bisa dipakai kalau endpoint dan model yang lo beli memang kompatibel dengan tool atau router yang digunakan.  
-* Marketplace pihak ketiga: bisa lebih murah atau praktis, tapi kualitas, sumber akses, support, dan umur layanan bisa berbeda-beda. Anggap ini opsi eksperimen, bukan sesuatu yang otomatis aman hanya karena bisa login.
+Jangan install tiga coding agent hanya untuk membandingkan tampilannya. Pilih satu, gunakan selama beberapa hari, lalu nilai berdasarkan workflow nyata.
 
-| SUBSCRIPTION BUKAN API KEYPunya ChatGPT Plus, Claude, atau Gemini berbayar tidak otomatis berarti lo punya API key untuk dipasang ke router. Kalau mau paling aman, gunakan login resmi di aplikasi/CLI yang memang mendukung subscription tersebut, atau gunakan API/provider endpoint yang memang didokumentasikan. Jangan mengubah cookie, session token, atau credential browser menjadi 'API' buatan sendiri. |
-| :---- |
+### Opsi A — Codex
 
-## Marketplace yang Kadang Gue Pakai
+Codex cocok jika kamu ingin coding agent terminal dengan integrasi kuat ke workflow repository.
 
-Ini bukan endorsement dan bukan jaminan bahwa aksesnya akan selalu aman atau selalu tersedia. Gue taruh sebagai referensi tempat yang kadang gue pakai. Cek produk, metode login, aturan, dan risikonya sendiri sebelum beli.
+Windows PowerShell:
 
-* **Marketku —** [https://marketku.id/](https://marketku.id/)  
-* **Rifalos ID —** [https://rifalosid.com/](https://rifalosid.com/)  
-* **Warung Rebahan —** [https://warungrebahan.com/](https://warungrebahan.com/)  
-* **Appverse Marketplace —** [https://appverse.id/marketplace](https://appverse.id/marketplace)
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+```
 
-| NO GARANSIKalau beli dari marketplace atau provider pihak ketiga, anggap risikonya ditanggung sendiri. Jangan serahkan password akun utama, cookie browser, recovery code, atau credential production. Kalau aksesnya terasa terlalu invasif, lebih baik cari jalur lain. |
-| :---- |
+Alternatif npm:
 
-## Kenapa Gue Lebih Suka API/Provider untuk 9Router?
+```bash
+npm install -g @openai/codex
+```
 
-Karena router paling enak dipakai ketika input-nya jelas: ada base URL, API key, model ID, dan aturan pemakaian yang kita pahami. Menghubungkan subscription consumer lewat metode yang tidak resmi bisa menambah risiko account restriction atau ban, apalagi kalau cara kerjanya bergantung pada session, interception, atau mekanisme yang tidak disediakan provider untuk penggunaan API.
+Cek instalasi:
 
-**PART II**
+```bash
+codex --version
+```
 
-# Router dan Tools di Terminal
+### Opsi B — Claude Code
 
-# 08 — Checklist Sebelum Mulai
+Windows PowerShell:
 
-Untuk workflow di volume ini, minimal pastikan laptop lo sudah punya Node.js, npm, Git, dan terminal yang normal. Nggak perlu langsung install semua bahasa atau package manager.
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
 
-## Cek Dulu, Jangan Langsung Install
+macOS, Linux, atau WSL:
 
-| node \-vnpm \-vgit \--version |
-| :---- |
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
-* Kalau node dan npm menampilkan versi, bagian paling penting sudah aman.  
-* Kalau Node.js belum ada, install versi LTS/modern dari sumber resminya. npm biasanya ikut terpasang bersama Node.js.  
-* Di Windows, PowerShell sudah cukup untuk banyak command. WSL berguna kalau workflow lo sangat Unix-heavy, tapi bukan syarat wajib untuk seluruh buku ini.  
-* Buat satu folder eksperimen supaya config baru tidak langsung menyentuh project atau credential penting.
+Cek instalasi:
 
-# 09 — Setup 9Router dari Nol
+```bash
+claude --version
+```
 
-9Router jadi pintu tengah antara coding agent dan provider/model. Jadi nanti Codex, Claude Code, OpenCode, atau tool lain cukup diarahkan ke satu endpoint lokal, sementara provider dan model bisa lo atur dari dashboard.
+### Opsi C — OpenCode
 
-## Install Paling Singkat
+OpenCode cocok jika kamu menginginkan agent open-source yang fleksibel terhadap pilihan provider.
 
-| npm install \-g 9router9router |
-| :---- |
+```bash
+npm install -g opencode-ai
+```
 
-Kalau berhasil, dashboard biasanya tersedia di http://localhost:20128. Dari menu launcher lo bisa buka Web UI atau memilih mode background/tray supaya 9Router tetap hidup tanpa terminal terus nongkrong di depan.
+Jalankan:
 
-| JANGAN LUPA9Router lokal tetap harus berjalan ketika CLI mengirim request. Kalau prosesnya dimatikan, endpoint lokal ikut mati. Untuk pemula, jalankan di komputer sendiri dulu dan jangan buru-buru membuka dashboard/API ke internet. |
-| :---- |
+```bash
+opencode
+```
 
-# 10 — Masukkan Provider ke 9Router
+Di Windows, dokumentasi OpenCode merekomendasikan WSL untuk pengalaman paling lengkap. Instalasi npm tetap tersedia untuk penggunaan native.
 
-Setelah 9Router hidup, jangan langsung masuk ke CLI Tools. Isi dulu sumber model-nya di bagian Providers.
+## 07 — Sambungkan CLI ke 9Router
 
-## Kalau Providernya Sudah Tersedia di 9Router
+Di dashboard 9Router, buka menu **CLI Tools**, lalu pilih coding CLI yang sudah kamu install.
 
-* Pilih provider yang sesuai.  
-* Masukkan API key atau gunakan metode autentikasi yang memang disediakan dan didukung provider tersebut.  
-* Pilih model yang mau dipakai.  
-* Jalankan test model sebelum lanjut.
+- Pilih endpoint lokal yang sudah dibuat.
+- Pilih model atau combo yang sudah lolos test.
+- Review konfigurasi sebelum menekan apply.
+- Tutup dan buka kembali terminal jika diminta.
+- Jalankan CLI dari workspace eksperimen.
 
-## Kalau Providernya Custom
+Tes pertama sebaiknya bersifat read-only:
 
-* Base URL harus persis sesuai dokumentasi provider/seller.  
-* API key jangan tertukar dengan password akun atau token session browser.  
-* Model ID harus sama persis dengan model yang memang tersedia di endpoint itu.  
-* Kalau satu dari tiga hal itu salah, koneksi bisa terlihat berhasil tetapi request tetap error.
+```text
+Baca repository ini tanpa mengubah file.
 
-| Base URL : https://provider-kamu.example/v1API Key  : sk-xxxxxxxxModel    : nama-model-persis-dari-provider |
-| :---- |
-| **TES SEBELUM LANJUT**Jangan debug Codex atau Claude Code kalau provider di 9Router sendiri belum lolos test. Urutan debug yang sehat: provider langsung \-\> test di 9Router \-\> baru CLI. |
+1. Jelaskan tujuan project secara singkat.
+2. Temukan entry point utama.
+3. Sebutkan command build dan test yang tersedia.
+4. Tunjukkan file yang perlu dibaca lebih lanjut.
+5. Jangan membuat perubahan apa pun.
+```
 
-# 11 — Buat Endpoint & API Key 9Router
+Kalau agent dapat menjawab dengan merujuk file yang benar, koneksi dasarnya sudah bekerja. Setelah itu baru berikan task kecil yang boleh mengubah satu atau dua file.
 
-Kalau provider sudah jalan, buka bagian Endpoint & API Key. Di sinilah lo membuat credential lokal yang nanti dipakai coding agent untuk berbicara ke 9Router.
+> Mulai dari **read → plan → edit kecil → review diff → test**. Jangan langsung meminta agent “perbaiki seluruh project”.
 
-* Buat API key baru untuk endpoint lokal.  
-* Catat base endpoint 9Router. Default lokalnya biasanya http://localhost:20128/v1.  
-* Kalau mau lebih rapi, buat key terpisah per tool supaya nanti gampang dicabut tanpa mengganggu tool lain.  
-* Pilih model utama dan fallback hanya kalau memang dibutuhkan. Jangan bikin rantai model panjang sebelum setup dasar terbukti stabil.
+## 08 — Beri Context yang Benar
 
-| Endpoint : http://localhost:20128/v1API Key  : \[copy dari Endpoint & API Key\]Model    : \[model/alias yang sudah dites\] |
-| :---- |
+Model yang kuat tetap bisa menghasilkan perubahan buruk jika context project tidak jelas. Simpan aturan penting di repository agar agent tidak memulai dari nol setiap sesi.
 
-# 12 — Install Coding CLI yang Mau Dipakai
+Gunakan `AGENTS.md`, `CLAUDE.md`, atau context file yang didukung tool kamu.
 
-Nggak perlu install semua. Pilih satu dulu, pakai sampai ngerti workflow-nya, baru bandingkan dengan tool lain. Di bawah ini gue kasih jalur instalasi singkat yang paling kepakai.
+```text
+# Project Guide
 
-## Claude Code
+## Tujuan
+Aplikasi dashboard internal untuk tim support.
 
-| \# macOS / Linux / WSLcurl \-fsSL https://claude.ai/install.sh | bash\# Windows PowerShellirm https://claude.ai/install.ps1 | iex\# cekclaude \--version |
-| :---- |
+## Stack
+- Next.js
+- TypeScript
+- PostgreSQL
 
-Kalau lo pakai Claude subscription lewat login resmi, paling aman gunakan flow login yang memang disediakan Claude Code. Kalau mau lewat 9Router, gunakan endpoint/provider yang memang lo konfigurasi untuk itu.
+## Command
+- npm run dev
+- npm run lint
+- npm run test
 
-## Codex
+## Aturan
+- Jangan mengubah schema database tanpa approval.
+- Gunakan komponen yang sudah ada.
+- Jalankan lint dan test sebelum selesai.
+- Jangan membaca atau menampilkan isi file .env.
+```
 
-| \# macOS / Linuxcurl \-fsSL https://chatgpt.com/codex/install.sh | sh\# Windows PowerShellpowershell \-ExecutionPolicy ByPass \-c "irm https://chatgpt.com/codex/install.ps1 | iex"\# alternatif npmnpm install \-g @openai/codex\# cekcodex \--version |
-| :---- |
+Context file yang baik berisi informasi yang sulit ditebak dari source code: command validasi, batas permission, konvensi project, serta bagian yang tidak boleh disentuh.
 
-Kalau lo memang punya akses Codex lewat akun ChatGPT, gunakan login resmi Codex. Kalau tool diarahkan ke 9Router, autentikasi model-nya datang dari endpoint/router yang lo set, bukan dengan menyalin cookie ChatGPT.
+Hindari menulis instruksi umum seperti “buat code yang bagus”. Tulis aturan yang bisa diverifikasi.
 
-## OpenCode
+## 09 — Tambahkan Skills Secukupnya
 
-| \# installercurl \-fsSL https://opencode.ai/install | bash\# atau npmnpm i \-g opencode-ai\# jalankanopencode |
-| :---- |
+Skill adalah SOP yang dapat dipakai ulang oleh agent. Contohnya: cara review frontend, cara membuat changelog, cara mengaudit keamanan, atau langkah deploy project tertentu.
 
-OpenCode enak buat eksperimen karena relatif fleksibel soal provider. Di Windows, npm atau WSL biasanya jadi jalur paling sederhana.
+Skill berguna jika pekerjaan tersebut:
 
-## Kalau Produk yang Lo Beli Punya Tool Sendiri
+- Dilakukan berulang kali.
+- Memiliki urutan yang konsisten.
+- Membutuhkan checklist khusus.
+- Sering gagal ketika hanya dijelaskan lewat prompt singkat.
 
-Ikuti tool yang memang diberikan produk/provider tersebut. Misalnya akses MiMo tertentu bisa diarahkan ke MiMo Code; akses OpenAI/ChatGPT yang mendukung Codex dipakai lewat Codex; dan ekosistem Google bisa memakai tool Google seperti Gemini CLI atau Antigravity sesuai akses yang tersedia. Jangan maksa semua produk masuk ke satu CLI kalau providernya memang tidak kompatibel.
+### Cara Memilih Skill
 
-# 13 — Hubungkan 9Router ke CLI Tools
+- Cari skill berdasarkan masalah, bukan berdasarkan popularitas.
+- Baca `SKILL.md` dan script yang akan dijalankan.
+- Periksa file apa yang dibuat atau diubah.
+- Hindari skill yang meminta credential tanpa alasan jelas.
+- Install hanya skill yang benar-benar akan dipakai.
 
-Ini bagian yang bikin setup tadi benar-benar nyambung. Balik ke dashboard 9Router, masuk ke bagian CLI Tools, lalu pilih coding agent yang barusan lo install.
+Direktori yang bisa dipakai untuk eksplorasi:
 
-* Pilih tool: Claude Code, Codex, OpenCode, atau tool lain yang tersedia.  
-* Pilih endpoint/API key 9Router yang sudah dibuat.  
-* Set model atau alias model yang sudah lolos test.  
-* Review config yang akan dipasang, lalu Apply.  
-* Buka terminal baru dan jalankan CLI tersebut dari folder project kecil.  
-* Tes dengan prompt sederhana sebelum memberi task besar.
+- [Skills.sh](https://www.skills.sh/)
+- [SkillsMP](https://skillsmp.com/)
+- [MCP Market](https://mcpmarket.com/tools/skills)
+- [ECC](https://github.com/affaan-m/ECC)
 
-| YOU  ↓Claude Code / Codex / OpenCode  ↓http://localhost:20128/v1  ↓9Router  ↓Provider / Custom Provider  ↓Model |
-| :---- |
+Kalau ingin meminta coding agent mempelajari sebuah repository skill, gunakan instruksi yang aman:
 
-## Tes Pertama yang Gue Sarankan
+```text
+Pelajari repository ini terlebih dahulu.
 
-| Baca folder ini dulu. Jangan edit file.1\. Jelaskan project ini secara singkat.2\. Sebutkan entry point.3\. Sebutkan command build/test yang ditemukan.4\. Jangan membuat perubahan apa pun. |
-| :---- |
+1. Jelaskan fungsi dan struktur skill-nya.
+2. Sebutkan file, script, dan permission yang dibutuhkan.
+3. Nilai apakah kompatibel dengan environment ini.
+4. Jangan install sebelum menjelaskan perubahan yang akan dilakukan.
+5. Setelah disetujui, install hanya komponen yang relevan.
+```
 
-Kalau prompt sederhana ini berhasil, routing dasarnya sudah beres. Baru setelah itu lo naik ke task yang butuh edit file, test, atau command.
+> AI boleh membantu instalasi, tetapi keputusan akhir tetap milik kamu. Jangan menyetujui command yang tidak kamu pahami dampaknya.
 
-# 14 — Kalau Nggak Mau Pakai 9Router
+## 10 — Gunakan MCP dengan Batas yang Jelas
 
-9Router itu opsi, bukan kewajiban. Kalau kebutuhan lo cuma satu AI dan satu coding agent, direct setup sering justru lebih simpel.
+MCP menghubungkan agent ke tool atau data eksternal. Setelah MCP aktif, agent mungkin tidak hanya menghasilkan teks—ia bisa membaca issue, menjalankan browser, mengakses database, atau memanggil layanan lain.
 
-* Beli atau gunakan akses dari provider yang lo pilih.  
-* Install CLI/app yang memang didukung akses tersebut.  
-* Login atau masukkan API key lewat flow resmi tool/provider.  
-* Kalau beli dari marketplace, ikuti dokumentasi produk yang lo terima dan pahami bahwa support/garansinya bergantung seller.
+Mulai dengan prinsip permission minimum:
 
-| KAPAN ROUTER BARU BERGUNA?Saat lo mulai punya beberapa provider, ingin fallback, ingin satu endpoint untuk beberapa coding agent, atau perlu pindah model tanpa mengubah config di banyak tempat. Kalau belum punya masalah itu, direct setup sudah cukup. |
-| :---- |
+| Kebutuhan | Akses awal yang disarankan |
+| --- | --- |
+| Membaca dokumentasi | Read-only |
+| Memeriksa issue GitHub | Read-only repository tertentu |
+| Menguji aplikasi | Browser pada environment development |
+| Membaca database | Database development, query read-only |
+| Deploy | Approval manusia dan scope environment yang sempit |
 
-**PART III**
+Jangan menyambungkan database production, wallet, password manager, email utama, dan cloud admin hanya karena integrasinya tersedia.
 
-# **Konteks dan Skills**
+### Checklist Sebelum Mengaktifkan MCP
 
-## **15 — Skills: Biar AI Nggak Mulai dari Nol Terus**
+- Tool berasal dari sumber yang dipercaya.
+- Scope akses sesuai kebutuhan.
+- Credential disimpan di tempat yang benar.
+- Ada log untuk tindakan penting.
+- Tindakan berisiko tetap membutuhkan approval.
+- Koneksi bisa dicabut dengan cepat.
 
-Setelah AI dan tools CLI udah berhasil jalan, menurut gue salah satu setup paling penting berikutnya adalah **skills**.
+## 11 — Kapan Memakai OpenClaw atau Hermes?
 
-Gampangnya, skills itu kumpulan instruksi, workflow, knowledge, atau cara kerja yang bisa dipelajari AI supaya dia lebih ngerti bagaimana melakukan suatu tugas.
+Coding CLI dipakai ketika kamu sedang bekerja di repository. OpenClaw dan Hermes masuk ketika kamu membutuhkan agent yang dapat terus hidup, menerima tugas dari channel lain, memakai memory, atau menjalankan workflow berulang.
 
-Misalnya kita mau AI lebih jago:
+| Pilih | Ketika kamu membutuhkan |
+| --- | --- |
+| OpenClaw | Personal assistant self-hosted dengan gateway dan banyak channel chat. |
+| Hermes Agent | Agent dengan memory, Skills, tools, dan workflow yang dapat berkembang dari pengalaman. |
+| Tidak keduanya | Kamu hanya perlu bantuan coding saat terminal sedang dibuka. |
 
-* bikin UI/UX  
-* ngoding frontend  
-* review security  
-* debugging  
-* bikin API  
-* testing  
-* research  
-* planning  
-* dokumentasi  
-* dan masih banyak lagi
+Kalau ingin memasangnya, gunakan guide khusus agar materi ini tetap fokus:
 
-Daripada kita ngajarin semuanya dari nol lewat prompt panjang setiap kali mulai chat baru, kita bisa pakai skills yang sudah dibuat orang lain.
+- [Instalasi & Setup OpenClaw](/learn/openclaw)
+- [Instalasi & Setup Hermes Agent](/learn/hermes)
 
-Dan enaknya sekarang kita nggak harus bikin semuanya sendiri.
+Jalankan always-on agent di environment terpisah dari data penting. Gunakan akun layanan khusus, batasi biaya API, dan jangan membuka gateway ke internet tanpa authentication.
 
----
+> Tambahkan always-on agent setelah coding workflow dasar stabil. Agent yang hidup 24 jam tidak akan memperbaiki konfigurasi yang dari awal sudah berantakan.
 
-## **Cara Gue Cari Skills**
+## 12 — Tiga Stack yang Bisa Ditiru
 
-Biasanya gue cari skills dari internet, GitHub, komunitas AI, atau sosial media.
+### Stack Hemat untuk Belajar
 
-Beberapa tempat yang bisa dipakai buat eksplorasi:
+```text
+OpenCode atau satu coding CLI
+  ↓
+Satu provider yang terjangkau
+  ↓
+AGENTS.md sederhana
+  ↓
+Git diff sebelum menerima perubahan
+```
 
-[https://www.skills.sh/](https://www.skills.sh/)
+Gunakan router hanya setelah benar-benar membutuhkan model kedua atau fallback.
 
-[https://skillsmp.com/](https://skillsmp.com/)
+### Stack Harian untuk Developer
 
-[https://mcpmarket.com/tools/skills](https://mcpmarket.com/tools/skills)
+```text
+Codex atau Claude Code
+  ↓
+9Router
+  ↓
+Provider utama + satu fallback
+  ↓
+AGENTS.md + testing tools + Skills terpilih
+```
 
-Selain itu gue juga sering nemu repository menarik langsung dari GitHub, X/Twitter, Discord, YouTube, atau rekomendasi orang lain.
+Kerjakan task di branch terpisah, review diff, dan jalankan validasi sebelum commit.
 
-Jadi menurut gue jangan terpaku sama satu tempat.
+### Stack Agent yang Selalu Aktif
 
-Kalau nemu skill yang kelihatannya berguna, buka repository atau dokumentasinya dan lihat kira-kira skill itu dibuat untuk apa.
+```text
+Telegram / WhatsApp / Dashboard
+  ↓
+OpenClaw atau Hermes
+  ↓
+9Router atau provider langsung
+  ↓
+Tools dengan permission terbatas
+  ↓
+Approval manusia untuk tindakan besar
+```
 
----
+Gunakan VPS atau mesin khusus hanya jika kamu memahami authentication, update, log, backup, dan cara menghentikan servicenya.
 
-## **Cara Install yang Paling Sering Gue Lakukan**
+## 13 — Troubleshooting Tanpa Panik
 
-Kalau gue sudah nemu repository skill yang menarik, biasanya gue **nggak install manual satu-satu**.
+| Gejala | Kemungkinan | Langkah pertama |
+| --- | --- | --- |
+| `9router` tidak ditemukan | PATH terminal belum diperbarui | Buka terminal baru dan cek global npm package. |
+| Dashboard tidak terbuka | Proses 9Router berhenti | Jalankan `9router` dan baca error terminal. |
+| Provider connected tetapi request gagal | Model ID, quota, atau credential salah | Jalankan test model langsung di dashboard. |
+| CLI tidak bisa terhubung | Endpoint atau API key salah | Cocokkan Base URL dengan `http://localhost:20128/v1`. |
+| Agent mengubah terlalu banyak file | Scope task terlalu luas | Hentikan, revert perubahan, lalu pecah task. |
+| Hasil makin buruk setelah percakapan panjang | Context penuh atau basi | Mulai sesi baru dan rujuk context file. |
+| Biaya meningkat tidak wajar | Loop, model mahal, atau task terlalu panjang | Hentikan proses dan cek usage log. |
+| Skill tidak terbaca | Lokasi atau format skill salah | Cek dokumentasi agent dan path instalasi. |
 
-Gue cukup copy link GitHub-nya.
+### Port 20128 Sudah Dipakai
 
-Misalnya:
+Windows:
 
-* https://github.com/affaan-m/ECC
+```powershell
+netstat -ano | findstr :20128
+```
 
-Setelah itu gue buka coding agent yang lagi gue pakai, misalnya:
+Linux:
 
-* Claude Code  
-* Codex  
-* OpenCode  
-* Gemini  
-* atau agent lain
+```bash
+ss -ltnp | grep 20128
+```
 
-Lalu gue kasih link repository tadi dan bilang kurang lebih:
+Pastikan tidak ada dua instance 9Router yang berjalan bersamaan.
 
-* Pelajari repository ini:
+### Urutan Pemulihan
 
-* 
+```text
+Hentikan task
+  ↓
+Simpan error dan log yang relevan
+  ↓
+Perkecil masalah ke satu komponen
+  ↓
+Tes provider → router → CLI → context
+  ↓
+Ulangi dengan task kecil
+```
 
-* https://github.com/affaan-m/ECC
+## 14 — Challenge 7 Hari
 
-* 
+- **Hari 1:** cek Node.js, npm, Git, terminal, dan buat workspace eksperimen.
+- **Hari 2:** install 9Router, hubungkan satu provider, dan selesaikan test model.
+- **Hari 3:** install satu coding CLI dan jalankan prompt read-only.
+- **Hari 4:** buat context file yang berisi stack, command, dan batas perubahan.
+- **Hari 5:** kerjakan satu perubahan kecil dengan alur plan, edit, diff, dan test.
+- **Hari 6:** audit satu Skill atau MCP tanpa langsung menginstallnya.
+- **Hari 7:** evaluasi setup; hapus komponen yang tidak memberi manfaat nyata.
 
-* Pahami cara kerjanya, struktur skills-nya, dan cara instalasinya.
+### Setup Dianggap Berhasil Jika
 
-* 
+- Kamu tahu model dan provider yang sedang dipakai.
+- Kamu tahu data request dikirim ke mana.
+- Coding CLI dapat membaca project dengan benar.
+- Perubahan dapat direview dan dibatalkan.
+- Credential tidak disimpan di repository.
+- Biaya dan quota dapat dipantau.
+- Agent bisa dihentikan ketika perilakunya tidak sesuai.
 
-* Setelah itu install dan konfigurasi agar bisa digunakan di environment kamu.
+> Tujuan akhirnya bukan membuat AI bekerja tanpa manusia. Tujuannya membuat pekerjaan berulang lebih cepat tanpa kehilangan kontrol, pemahaman, dan tanggung jawab.
 
-* 
+## Referensi Resmi
 
-* Jangan asal install. Baca dokumentasinya terlebih dahulu dan jelaskan apa yang akan kamu ubah sebelum melakukan perubahan besar.
+Command dan fitur AI tools dapat berubah. Gunakan halaman berikut untuk mengecek versi terbaru:
 
-Udah.
-
-Biasanya AI bisa membaca dokumentasi repository tersebut sendiri, mencari cara instalasinya, melihat struktur file yang dibutuhkan, lalu membantu memasangnya sesuai coding agent yang sedang kita gunakan.
-
-Menurut gue ini jauh lebih enak dibanding kita harus membaca puluhan command dan konfigurasi secara manual.
-
----
-
-## **Salah Satu Repository Skills Favorit Gue: ECC**
-
-Salah satu repository yang menurut gue bagus banget adalah:
-
-* https://github.com/affaan-m/ECC
-
-ECC punya banyak sekali skills dan workflow yang bisa membantu pekerjaan development.
-
-Daripada kita mencari dan memasang puluhan skill satu per satu, repository seperti ini bisa jadi starting point yang cukup lengkap.
-
-Cara gue menggunakannya juga sama.
-
-Copy link repository ECC, kasih ke AI, lalu suruh:
-
-* Pelajari repository ini dan install skills yang relevan untuk coding agent yang sedang kamu gunakan.
-
-* 
-
-* Jangan install hal yang tidak diperlukan.
-
-Setelah itu biarkan AI membaca dokumentasinya dan menyesuaikan instalasinya dengan environment kita.
-
-Kalau ada beberapa pilihan instalasi, minta AI jelaskan dulu perbedaannya sebelum memilih.
-
----
-
-## **Jangan Cuma Bergantung ke Satu Repository**
-
-ECC memang salah satu yang menurut gue bagus, tapi jangan berpikir semua kebutuhan harus berasal dari sana.
-
-Ekosistem skills sekarang gede banget.
-
-Misalnya suatu saat kita lagi fokus ke:
-
-* Next.js
-
-Kita bisa cari skill khusus Next.js.
-
-Kalau lagi belajar:
-
-* Cyber Security
-
-Cari skill yang relevan dengan security.
-
-Kalau lagi bikin:
-
-* UI/UX
-
-Cari skill khusus frontend, accessibility, design system, atau visual review.
-
-Kalau kerjaannya berubah, skills yang kita pakai juga bisa berubah.
-
-Jadi workflow-nya simpel:
-
-* Cari kebutuhan
-
-* ↓
-
-* Cari skill
-
-* ↓
-
-* Temukan repository
-
-* ↓
-
-* Copy link
-
-* ↓
-
-* Kasih ke AI
-
-* ↓
-
-* Suruh AI pelajari
-
-* ↓
-
-* Install
-
-* ↓
-
-* Coba di project
-
-Menurut gue justru ini salah satu keuntungan menggunakan coding agent.
-
-Kita nggak harus memahami setiap detail instalasi dari awal. Kita bisa menyuruh AI membaca dokumentasi teknisnya, sementara kita tetap mengawasi apa yang dipasang dan apa yang diubah.
-
----
-
-## **AI Boleh Install, Tapi Jangan Sampai Kita Buta**
-
-Walaupun gue sering menyuruh AI install sendiri, bukan berarti semua repository di internet harus dipercaya.
-
-Sebelum memberi izin perubahan besar, minimal lihat:
-
-* repository-nya dari siapa  
-* README atau dokumentasinya masuk akal atau nggak  
-* file apa yang mau ditambahkan  
-* apakah ada script yang dijalankan  
-* apakah meminta credential  
-* apakah mengubah permission atau konfigurasi sensitif
-
-Kalau AI mau menjalankan sesuatu yang terasa aneh, suruh dia jelaskan dulu.
-
-Contoh:
-
-* Sebelum menjalankan command itu, jelaskan:
-
-* 1\. command ini melakukan apa
-
-* 2\. file apa yang akan berubah
-
-* 3\. apakah ada risiko ke credential atau system
-
-Jadi konsepnya bukan:
-
-> AI install semuanya, gue nggak perlu tahu apa-apa.
-
-Tapi:
-
-> AI yang mengerjakan pekerjaan teknisnya, gue yang tetap mengontrol keputusan akhirnya.
-
----
-
-## **Eksperimen Sendiri**
-
-Coba buka salah satu directory skills:
-
-* https://www.skills.sh/
-
-atau:
-
-* https://skillsmp.com/
-
-Cari satu skill yang sesuai dengan pekerjaan kalian.
-
-Copy repository atau link dokumentasinya.
-
-Setelah itu kasih ke coding agent kalian:
-
-* Pelajari skill ini dan jelaskan apakah kompatibel dengan environment kamu.
-
-* Kalau kompatibel, install dan konfigurasi skill tersebut.
-
-* Setelah selesai, jelaskan apa yang berhasil dipasang dan bagaimana cara menggunakannya.
-
-Dari sini kalian bakal mulai ngerti salah satu pola penting dalam workflow AI-native:
-
-**kita nggak harus menghafal semua tools. Yang penting kita tahu apa yang kita butuhkan, tahu cara menemukannya, dan tahu cara membuat AI mempelajari serta memasangnya untuk kita.**
-
-# 18 — MCP: Cara AI Terhubung ke Tool dan Data Lain
-
-MCP bisa dibayangkan seperti colokan standar yang membuat agent dapat memakai tool atau membaca sumber data lain. Contohnya GitHub, database, browser, issue tracker, atau monitoring. Ini powerful, tapi risikonya ikut naik: AI yang tadinya cuma menghasilkan teks sekarang mungkin benar-benar bisa membaca atau mengubah sesuatu.
-
-* Mulai dari akses read-only kalau memungkinkan.  
-* Pisahkan koneksi development dan production.  
-* Jangan sambungkan semua tool ke semua workflow. Beri akses sesuai kebutuhan.  
-* Simpan log tindakan penting yang dilakukan agent.  
-* Untuk tindakan berdampak besar, tetap minta persetujuan manusia sebelum dieksekusi.
-
-| INGAT: TOOL \= AKSES NYATAKalau agent bisa membaca database, GitHub, browser, atau file, berarti akses itu benar-benar ada. MCP bukan sekadar prompt tambahan. Batasi koneksi sesuai tugas dan jangan sambungkan semua hal hanya karena kelihatan canggih. |
-| :---- |
-
-**PART IV**
-
-# **AI Agent yang Bisa Hidup Terus**
-
-# **19 — OpenClaw: Personal Agent Gateway**
-
-OpenClaw adalah personal AI assistant yang bisa dijalankan sendiri dan dihubungkan ke channel seperti chat atau tool lain. Sederhananya, kalau coding agent biasanya lo panggil saat sedang bekerja di repository, OpenClaw lebih cocok untuk agent yang terus hidup dan bisa menerima tugas dari beberapa tempat.
-
-## **Install Resmi (saat naskah ini ditulis)**
-
-| npm install \-g openclaw@latestopenclaw onboard \--install-daemonopenclaw gateway status |
-| :---- |
-
-## **Architecture**
-
-| WhatsApp / Telegram / Slack / WebChat              ↓         OpenClaw Gateway              ↓      Agent \+ Memory \+ Skills              ↓ Models / Tools / Files / APIs |
-| :---- |
-
-## **Pengamanan Minimum**
-
-* Jangan membuka gateway ke internet tanpa login atau access control yang jelas.  
-* Gunakan akun khusus untuk integrasi, jangan langsung akun utama.  
-* Baca community skill sebelum install. Jangan menganggap semua skill aman hanya karena tersedia publik.  
-* Jangan memberi akses luas ke wallet, password manager, SSH key, atau cloud production.  
-* Pisahkan workspace eksperimen dari data pribadi dan sistem penting.
-
-| RISIKO COMMUNITY SKILLSkill dari komunitas pada dasarnya adalah instruksi atau code dari pihak lain. Baca isinya, cek dependency, dan coba dulu di environment terisolasi sebelum memberi akses ke data penting. |
-| :---- |
-
-# **20 — Hermes Agent: Agent yang Bisa Jadi Koordinator**
-
-Hermes Agent dari Nous Research adalah agent yang bisa memakai memory, skills, banyak provider, dan beberapa integrasi. Lo bisa memakainya sebagai koordinator yang menerima tugas lalu meneruskannya ke workflow lain. Karena kemampuannya luas, jangan langsung memberi semua izin. Mulai kecil, pahami alurnya, baru tambah capability jika memang dibutuhkan.
-
-## **Install/Update**
-
-| pip install \-U hermes-agenthermes setup\# existing installhermes update |
-| :---- |
-
-## **Contoh Penggunaan**
-
-* Menjadi koordinator yang menerima task dari Telegram, WhatsApp, atau channel lain.  
-* Meneruskan pekerjaan coding ke agent yang memang fokus mengurus repository.  
-* Menjadwalkan atau meneruskan tugas rutin.  
-* Menyimpan SOP berulang sebagai skill supaya workflow makin konsisten.
-
-# **21 — Multi-Agent Tanpa Bikin Sistem Makin Ribet**
-
-Punya banyak agent belum tentu lebih bagus. Kadang malah bikin biaya naik dan debugging makin susah. Multi-agent berguna ketika satu pekerjaan memang masuk akal dibagi: misalnya satu agent membuat rencana, satu mengerjakan, lalu satu lagi mengecek hasil secara independen.
-
-| Role | Contoh Tugas | Permission |
-| :---- | :---- | :---- |
-| Planner | PRD, architecture, risk | Read-only |
-| Builder | Implement code | Write repo, no prod |
-| Reviewer | Inspect diff/test | Read-only |
-| Researcher | Docs/web research | Web/read |
-| Operator | Deploy/automation | Narrow write \+ approval |
-
-| USER ↓Coordinator ├─ Planner (read-only) ├─ Builder (repo write) ├─ Reviewer (independent) └─ Operator (approval-gated) |
-| :---- |
-
-Kalau baru mulai, jangan bikin lima agent ngobrol bebas satu sama lain. Mulai dari satu agent utama dan satu reviewer. Kalau nanti memang ada bottleneck yang jelas, baru tambah peran lain.
-
-# **22 — Tiga Contoh Setup yang Bisa Ditiru**
-
-## **A. Setup Hemat untuk Pelajar**
-
-* Gunakan Gemini CLI atau model gratis untuk tugas-tugas ringan.  
-* Gunakan OpenCode kalau ingin mudah berganti provider.  
-* Pakai API murah melalui router sebagai jalur cadangan.  
-* Simpan model premium untuk pekerjaan yang benar-benar butuh reasoning lebih kuat.
-
-## **B. Setup Harian untuk Fullstack Developer**
-
-* Pakai Codex atau Claude Code sebagai agent utama untuk coding.  
-* Simpan aturan project di AGENTS.md dan dokumentasi yang rapi.  
-* Pakai router kalau butuh beberapa provider atau fallback.  
-* Sediakan browser dan testing tools supaya hasil agent bisa benar-benar dicek.  
-* Kerjakan task lewat Git branch supaya perubahan lebih mudah direview dan dibatalkan.
-
-## **C. Setup Agent yang Selalu Aktif**
-
-* Jalankan Hermes atau OpenClaw di mesin/VPS yang memang disiapkan untuk agent.  
-* Gunakan akun layanan khusus, bukan akun utama pribadi.  
-* Pasang batas biaya pada API atau router.  
-* Hubungkan ke channel chat yang memang diperlukan.  
-* Mulai integrasi dalam mode read-only.  
-* Minta approval manusia untuk deploy, pembayaran, email massal, atau tindakan besar lainnya.
-
-# **23 — Cara Berpikir Saat Ada Error**
-
-| Gejala | Kemungkinan | Langkah |
-| :---- | :---- | :---- |
-| Agent bodoh setelah lama | Context penuh/basi | Ringkas, restart, rujuk docs |
-| Tool tidak terbaca | Path/permission/config | Cek version, PATH, config directory |
-| Biaya meledak | Loop / model premium | Budget cap, max turns, cheaper tier |
-| Skill tidak muncul | Path agent berbeda | Cek directory skill agent |
-| Router error | Provider/quota/auth | Tes provider langsung lalu router |
-| Agent mengubah terlalu banyak | Task terlalu broad | Kecilkan scope \+ diff checkpoint |
-
-# **24 — Tantangan 7 Hari: Bangun AI Stack Lo Sendiri**
-
-Hari 1 — Cek Node.js, npm, Git, terminal, dan buat folder khusus eksperimen.
-
-Hari 2 — Install 9Router, tambahkan satu provider, lalu pastikan test model berhasil.
-
-Hari 3 — Install satu coding CLI dan hubungkan ke endpoint 9Router. Tes dengan task read-only.
-
-Hari 4 — Buat AGENTS.md atau CLAUDE.md untuk satu project kecil.
-
-Hari 5 — Buat satu skill sederhana atau coba ECC. Baca dulu file dan permission yang akan dipasang.
-
-Hari 6 — Coba OpenClaw atau Hermes di environment terpisah dari data penting.
-
-Hari 7 — Coba alur sederhana: koordinator → builder → reviewer. Catat bagian mana yang membantu dan bagian mana yang justru bikin ribet.
-
-| KAPAN SETUP DIANGGAP SELESAI?Bukan ketika semua tool sudah ter-install. Setup dianggap matang ketika lo tahu data dikirim ke mana, siapa punya akses apa, berapa biayanya, dan bagaimana menghentikan agent kalau perilakunya tidak sesuai harapan. |
-| :---- |
-
-**REFERENSI**
-
-# **Sumber & Bacaan Lanjutan**
-
-Daftar di bawah ini adalah sumber yang gue pakai untuk mengecek fakta dan dokumentasi tool. Dunia AI berubah cepat, jadi sebelum mengikuti command, harga, atau metode login tertentu, cek lagi halaman resminya. Kalau ada perbedaan dengan buku ini, dokumentasi terbaru yang harus lo ikuti.
-
-**\[1\] Hammad Matt — Personal Website** — portfolio dan positioning penulis
-
-[https://www.hammad.biz.id/](https://www.hammad.biz.id/)
-
-**\[2\] Stanford Digital Economy Lab — Canaries in the Coal Mine** — early-career employment & AI exposure
-
-[https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/](https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/)
-
-**\[3\] Stanford Canaries Dashboard** — update indikator Juli 2026
-
-[https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/](https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/)
-
-**\[4\] World Economic Forum — Future of Jobs Report 2025** — software & security job outlook
-
-[https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/](https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/)
-
-**\[5\] Microsoft Power Fx Repository** — contoh CLAUDE.md di repository besar
-
-[https://github.com/microsoft/Power-Fx](https://github.com/microsoft/Power-Fx)
-
-**\[6\] OpenAI — Introducing Codex** — AGENTS.md dan agent workflow
-
-[https://openai.com/index/introducing-codex/](https://openai.com/index/introducing-codex/)
-
-**\[7\] OpenAI — Harness Engineering** — repository knowledge & AGENTS.md
-
-[https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)
-
-\[8\] Anthropic — Claude Code Quickstart — instalasi native dan autentikasi
-
-https://code.claude.com/docs/en/quickstart
-
-**\[9\] Anthropic — LLM Gateway Configuration** — gateway, budget, routing
-
-[https://docs.anthropic.com/en/docs/claude-code/llm-gateway](https://docs.anthropic.com/en/docs/claude-code/llm-gateway)
-
-\[10\] 9Router — npm package / quick start / endpoint lokal
-
-https://www.npmjs.com/package/9router
-
-**\[11\] OpenAI Codex GitHub** — instalasi CLI
-
-[https://github.com/openai/codex](https://github.com/openai/codex)
-
-**\[12\] Google Gemini CLI** — instalasi CLI
-
-[https://github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli)
-
-\[13\] OpenCode — dokumentasi instalasi dan provider
-
-https://opencode.ai/docs
-
-**\[14\] Vercel Labs Skills** — agent skills ecosystem
-
-[https://github.com/vercel-labs/skills](https://github.com/vercel-labs/skills)
-
-**\[15\] OpenClaw** — self-hosted personal agent
-
-[https://github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
-
-**\[16\] OpenClaw Skills** — SKILL.md dan loading order
-
-[https://docs.openclaw.ai/skills](https://docs.openclaw.ai/skills)
-
-**\[17\] Nous Research Hermes Agent** — Hermes Agent
-
-[https://github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
-
-\[18\] The New York Times — How A.I. Helped One Man (and His Brother) Build a $1.8 Billion Company — Medvi case study (Erin Griffith, Apr 2026\)
-
-https://www.nytimes.com/2026/04/02/technology/ai-billion-dollar-company-medvi.html
-
-Dipakai untuk angka pertumbuhan, penggunaan tool AI, failure story, kebutuhan human support, serta catatan governance/regulasi pada case study Medvi.
-
-\[19\] ECC — Everything Claude Code / engineering harness, skills, agents, dan guided installer
-
-[https://github.com/affaan-m/ECC](https://github.com/affaan-m/ECC)
-
-\[20\] Skills.sh — direktori community skills
-
-[https://www.skills.sh/](https://www.skills.sh/)
-
-\[21\] SkillsMP — marketplace/direktori community skills
-
-[https://skillsmp.com/](https://skillsmp.com/)
-
-\[22\] MCP Market — Skills directory
-
-[https://mcpmarket.com/tools/skills](https://mcpmarket.com/tools/skills)
-
-\[23\] OpenRouter — multi-model API provider/aggregator
-
-[https://openrouter.ai/](https://openrouter.ai/)
-
-**CATATAN MARKETPLACE PIHAK KETIGA**
-
-Marketku, Rifalos ID, Warung Rebahan, dan Appverse Marketplace disebut sebagai pengalaman/referensi penulis, bukan sebagai provider resmi dari OpenAI, Anthropic, Google, atau project 9Router. Ketersediaan produk, metode akses, dan risikonya dapat berubah.
+- [9Router README](https://github.com/decolua/9router#readme)
+- [Codex CLI](https://github.com/openai/codex)
+- [Claude Code Quickstart](https://code.claude.com/docs/en/quickstart)
+- [OpenCode Docs](https://opencode.ai/docs)
+- [OpenClaw Docs](https://docs.openclaw.ai/)
+- [Hermes Agent Docs](https://hermes-agent.nousresearch.com/docs)
