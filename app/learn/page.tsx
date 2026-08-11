@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
 import MaterialCatalog from "./material-catalog";
+import PartnerOffers from "../partner-offers";
 
 export const metadata: Metadata = {
   title: "Semua Materi | NaikLevelAI",
@@ -34,6 +35,8 @@ export default function AllMaterialsPage() {
       </section>
 
       <MaterialCatalog materials={materials} />
+
+      <PartnerOffers />
 
       <section className="catalog-next shell">
         <div><span>LIBRARY STATUS / GROWING</span><h2>Materi baru akan<br /><em>terus ditambah.</em></h2></div>
